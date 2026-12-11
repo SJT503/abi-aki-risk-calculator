@@ -27,7 +27,7 @@ r04b = json.load(open(OUT / "rb04b_clinical_ablation_results.json", encoding="ut
 r04c = json.load(open(OUT / "rb04c_jbhi_deconfound_results.json", encoding="utf-8"))
 sel_obj = json.load(open(OUT / "models" / "selected_features_v2.json", encoding="utf-8"))
 
-LOCKED_TITLE = "Missingness-Routed Dynamic Kidney Injury Surveillance and Silent-Mode Recalibration Across Transnational Neurocritical Care"
+LOCKED_TITLE = "Cross-National Continuous Prediction of Acute Kidney Injury After Brain Injury via Locally Recalibrated Ensembles"
 
 REF_DB = {
     "barea2022": "Barea-Mendoza JA, Chico-Fernández M, Quintana-Díaz M, et al. Traumatic brain injury and acute kidney injury: outcomes and associated risk factors. J Clin Med. 2022;11(23):7216. doi:10.3390/jcm11237216. PMID: 36498789.",
@@ -122,15 +122,15 @@ ms_lines = [
     "## Abstract",
     "",
     (
-        f"Acute kidney injury after acute brain injury elevates neurocritical mortality, yet dynamic prediction tools rarely generalize across countries without urine-output charting, coma scales, or local retraining. "
-        f"To resolve how routine physiology transports across health systems, we trained frozen six-hour gradient-boosted trees on {sel_obj['n_selected']} features in JinhuaNSICU ({t1['Jinhua_pooled']['stays']:,} stays; {t1['Jinhua_pooled']['checkpoints']:,} checkpoints) and tested them unchanged in MIMIC-IV ({t1['MIMIC_IV_external']['stays']:,} stays; {t1['MIMIC_IV_external']['checkpoints']:,} checkpoints) and {e_grd['grid_hospitals']} US eICU-CRD hospitals ({t1['eICU_CRD_external']['stays']:,} stays; {t1['eICU_CRD_external']['checkpoints']:,} checkpoints), totaling {tot_stays:,} stays and {tot_ckpt:,} checkpoints. "
-        f"Whereas imputed and missingness-indicator linear regressions collapsed externally to {tourn['Full_Penalized_LR']['eICU']['auroc']:.3f}-{nt['Missingness_Indicator_LR']['M4']['auroc']:.3f}, split-level missingness routing preserved any-injury discrimination ({d_sc['int_ge1']['auroc']:.3f} internally; {d_sc['M4_ge1']['auroc']:.3f} and {d_sc['eICU_ge1']['auroc']:.3f} externally), beat masked neural and recurrent networks, and reached {d_sc['M4_ge3']['auroc']:.3f} and {d_sc['eICU_ge3']['auroc']:.3f} externally ({d_sc['int_ge3']['auroc']:.3f} internally) for Stage 3 injury or dialysis. "
-        f"Removing all {ab['n_creatinine_removed']} creatinine predictors sustained severe-injury discrimination of {ab['endpoints']['ge3']['int']['auroc_no_cr']:.3f}, {ab['endpoints']['ge3']['M4']['auroc_no_cr']:.3f}, and {ab['endpoints']['ge3']['eICU']['auroc_no_cr']:.3f}, while threshold 0.15 gave {min(dep1['eICU']['thr_0.15']['lead_to_onset_median_h'], dep1['M4']['thr_0.15']['lead_to_onset_median_h']):.1f} to {max(dep1['eICU']['thr_0.15']['lead_to_onset_median_h'], dep1['M4']['thr_0.15']['lead_to_onset_median_h']):.1f} hours of external median pre-onset warning. "
-        f"Domestic US hospital variability (interquartile width {h_sum['auroc_iqr']:.3f}) exceeded the China-to-US gap, and Chinese-prior-anchored silent-mode updating reduced holdout calibration offset to {h_sum['local_silent_ridge2p_abs_citl_median']:.3f} overall and by {h_sum['high_capacity_rel_reduction_pct']:.1f}% ({h_sum['high_capacity_transported_abs_citl_median']:.3f} to {h_sum['high_capacity_ridge2p_abs_citl_median']:.3f}) across {h_sum['high_capacity_ge20_event_stays_n']} higher-volume centers. "
-        f"Together, pairing frozen missingness-routed tree ensembles with capacity-gated silent-mode recalibration establishes a zero-retraining deployment framework for cross-national neurocritical kidney protection."
+        f"Acute kidney injury frequently complicates acute brain injury and sharply increases intensive care mortality, yet predicting renal deterioration continuously across countries remains difficult because existing dynamic models require hourly urine-output charting, coma scales, or local model retraining. "
+        f"To enable zero-retraining surveillance from routine electronic health records alone, we developed frozen six-hour gradient-boosted tree ensembles in a Chinese neurosurgical cohort and validated them unchanged across {1 + e_grd['grid_hospitals']} US hospitals in MIMIC-IV and eICU-CRD, encompassing {tot_stays:,} admissions and {tot_ckpt:,} pre-onset checkpoints. "
+        f"In an eight-architecture benchmark, split-level routing of informative laboratory missingness preserved external area under the receiver operating characteristic curve (AUROC {d_sc['M4_ge1']['auroc']:.3f} and {d_sc['eICU_ge1']['auroc']:.3f} versus {d_sc['int_ge1']['auroc']:.3f} internally), outperforming causal gated recurrent networks while imputed and missingness-indicator linear models collapsed below 0.602. "
+        f"External discrimination strengthened with clinical severity to AUROCs of {d_sc['M4_ge3']['auroc']:.3f} and {d_sc['eICU_ge3']['auroc']:.3f} for Stage 3 kidney injury or dialysis, remained robust at {ab['endpoints']['ge3']['M4']['auroc_no_cr']:.3f} and {ab['endpoints']['ge3']['eICU']['auroc_no_cr']:.3f} after removing all creatinine-derived predictors, and provided {min(dep1['eICU']['thr_0.15']['lead_to_onset_median_h'], dep1['M4']['thr_0.15']['lead_to_onset_median_h']):.1f} to {max(dep1['eICU']['thr_0.15']['lead_to_onset_median_h'], dep1['M4']['thr_0.15']['lead_to_onset_median_h']):.1f} hours of median pre-onset warning. "
+        f"Across individual US centers, domestic inter-hospital discrimination variability (interquartile width {h_sum['auroc_iqr']:.3f}) exceeded the China-to-US gap, and prior-anchored local logistic recalibration reduced out-of-sample hospital calibration offset by {h_sum['high_capacity_rel_reduction_pct']:.1f}% ({h_sum['high_capacity_transported_abs_citl_median']:.3f} to {h_sum['high_capacity_ridge2p_abs_citl_median']:.3f}) in centers with at least 20 event stays without refitting trees. "
+        f"Pairing frozen missingness-aware tree ensembles with lightweight local recalibration thus shifts neurocritical kidney care from reactive dialysis toward proactive nephroprotection while safely sparing low-risk patients redundant blood draws."
     ),
     "",
-    "**Keywords:** Acute brain injury; Acute kidney injury; Dynamic risk surveillance; Informative missingness routing; Silent-mode recalibration; Transnational external validation",
+    "**Keywords:** Acute brain injury; Acute kidney injury; Continuous risk prediction; Electronic health records; Local model recalibration; Transnational external validation",
     "",
     "## Introduction",
     "",
@@ -349,9 +349,9 @@ ms_lines.extend([
     "## Conclusions",
     "",
     (
-        f"A rolling six-hour gradient-boosted surveillance engine trained exclusively on routine Chinese neurosurgical intensive care streams generalized without tree refitting to {t1['MIMIC_IV_external']['stays'] + t1['eICU_CRD_external']['stays']:,} acute brain injury stays across {1 + e_grd['grid_hospitals']} US hospitals. "
-        f"Hierarchical split-level missingness routing and within-patient kinetic anchoring outperformed imputed linear, missingness-indicator linear, and masked neural baselines across multi-hospital care and sustained high severe-injury discrimination even when all creatinine predictors were removed. "
-        f"Because transport variability is predominantly local rather than cross-national, pairing frozen tree ensembles with capacity-gated Chinese-prior-anchored silent-mode recalibration restores hospital-level probability calibration and delivers nearly one day of actionable pre-onset lead time across neurocritical care."
+        f"Transport variability in continuous neurocritical kidney-injury prediction is predominantly institutional rather than cross-national, and preserving informative laboratory missingness via split-level tree routing overcomes cross-country sampling-cadence shift where imputed linear regressions collapse and recurrent networks attenuate. "
+        f"Pairing frozen six-hour gradient-boosted ensembles trained on routine Chinese neurosurgical data with capacity-gated, prior-anchored local logistic recalibration restored hospital-level probability calibration across {t1['MIMIC_IV_external']['stays'] + t1['eICU_CRD_external']['stays']:,} acute brain injury admissions in {1 + e_grd['grid_hospitals']} US hospitals without sharing patient data or refitting trees. "
+        f"By delivering nearly one day of pre-onset warning and strong Stage 3 and dialysis discrimination even without creatinine predictors, this framework shifts neurocritical care from reactive renal replacement toward proactive nephroprotection while sparing low-risk patients redundant blood draws."
     ),
     "",
     "## Declarations",

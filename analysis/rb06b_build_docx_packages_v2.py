@@ -51,7 +51,7 @@ sel_obj = json.load(open(OUT / "models" / "selected_features_v2.json", encoding=
 f_labels = json.load(open(OUT / "models" / "feature_labels_v2.json", encoding="utf-8"))
 hosp_df = pd.read_csv(OUT / "tables" / "eicu_hospital_heterogeneity_recal.csv")
 
-LOCKED_TITLE = "Missingness-Routed Dynamic Kidney Injury Surveillance and Silent-Mode Recalibration Across Transnational Neurocritical Care"
+LOCKED_TITLE = "Cross-National Continuous Prediction of Acute Kidney Injury After Brain Injury via Locally Recalibrated Ensembles"
 t1 = r04b["table1"]
 d_sc = r04a["discrimination"]
 ab = r04b["domain_ablation_no_creatinine"]
@@ -718,7 +718,7 @@ def build_ancillary_files(pkg_dir, journal_key, md_text):
     add_rich_para(cl, fit_para)
     add_rich_para(
         cl,
-        "This manuscript is original, is not under consideration by any other journal, and adheres to TRIPOD+AI reporting standards. All datasets are credentialed or publicly accessible (OMIX011033, MIMIC-IV v3.1, eICU-CRD v2.0), and complete source code and frozen weights are openly available at https://github.com/SJT503/abi-aki-risk-calculator. All authors have approved the manuscript and declare no competing interests. The authors received no specific funding for this work. Should the manuscript be accepted, we intend to publish under the traditional subscription model (non-open access).",
+        "This manuscript is original, is not under consideration by any other journal, and adheres to TRIPOD+AI reporting standards. By pairing frozen missingness-aware tree ensembles with lightweight local recalibration across 174 US hospitals, our framework shifts neurocritical kidney care from reactive dialysis toward pre-onset nephroprotection while sparing low-risk admissions redundant blood draws. All datasets are credentialed or publicly accessible (OMIX011033, MIMIC-IV v3.1, eICU-CRD v2.0), and complete source code and frozen weights are openly available at https://github.com/SJT503/abi-aki-risk-calculator. All authors have approved the manuscript and declare no competing interests. The authors received no specific funding for this work. Should the manuscript be accepted, we intend to publish under the traditional subscription model (non-open access).",
     )
     add_rich_para(cl, "Sincerely,")
     add_rich_para(

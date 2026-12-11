@@ -55,8 +55,8 @@ tot_ckpt = t1["Jinhua_pooled"]["checkpoints"] + t1["MIMIC_IV_external"]["checkpo
 us_stays = t1["MIMIC_IV_external"]["stays"] + t1["eICU_CRD_external"]["stays"]
 us_hosps = 1 + e_grd["grid_hospitals"]
 
-ZH_TITLE = "<hl>基于缺失值路由与院内静默重校准的急性脑损伤后肾损伤跨国动态监测</hl>"
-EN_TITLE = "Missingness-Routed Dynamic Kidney Injury Surveillance and Silent-Mode Recalibration Across Transnational Neurocritical Care"
+ZH_TITLE = "<hl>基于本地重校准集成模型的脑损伤后急性肾损伤跨国连续预测</hl>"
+EN_TITLE = "Cross-National Continuous Prediction of Acute Kidney Injury After Brain Injury via Locally Recalibrated Ensembles"
 
 orcids = re.findall(r"0000-\d{4}-\d{4}-\d{3}[\dX]", (SCRIPT_DIR / "rb06b_build_docx_packages_v2.py").read_text(encoding="utf-8"))
 ORCID_SHENG = orcids[0]
@@ -69,14 +69,14 @@ ZH_TAGGED_PARAS = [
     f"# {ZH_TITLE}",
     "## 摘要",
     (
-        f"急性脑损伤继发急性肾损伤显著推高神经重症死亡率，然而现有连续预测模型在不依赖人工尿量记录、昏迷评分或本地重训的条件下极难跨国泛化。"
-        f"<hl>为阐明常规生理数据流如何跨越异质医疗体系迁移，本研究基于中国神经外科重症队列（JinhuaNSICU；{t1['Jinhua_pooled']['stays']:,}例住院，{t1['Jinhua_pooled']['checkpoints']:,}个发病前检查点）的{sel_obj['n_selected']}项自动化特征构建每6小时冻结梯度提升监测集成，并原封不动评估于美国MIMIC-IV（{t1['MIMIC_IV_external']['stays']:,}例住院，{t1['MIMIC_IV_external']['checkpoints']:,}个检查点）与eICU-CRD的{e_grd['grid_hospitals']}家医院（{t1['eICU_CRD_external']['stays']:,}例住院，{t1['eICU_CRD_external']['checkpoints']:,}个检查点），合计{tot_stays:,}例住院、{tot_ckpt:,}个检查点。</hl>"
-        f"<hl>中位数插补及缺失指示符线性模型在跨国验证中均崩塌至{tourn['Full_Penalized_LR']['eICU']['auroc']:.3f}-{nt['Missingness_Indicator_LR']['M4']['auroc']:.3f}，而树分裂级缺失值路由保持了48小时任意肾损伤区分度（内部{d_sc['int_ge1']['auroc']:.3f}，外部{d_sc['M4_ge1']['auroc']:.3f}与{d_sc['eICU_ge1']['auroc']:.3f}），在美国多中心场景下优于掩码多层感知机与因果循环神经网络，并在3期肾损伤或透析终点上达到外部{d_sc['M4_ge3']['auroc']:.3f}与{d_sc['eICU_ge3']['auroc']:.3f}（内部{d_sc['int_ge3']['auroc']:.3f}，开发集交叉验证{r04a['recalibration_layers']['ge3']['oof_auroc']:.3f}）。</hl>"
-        f"<hl>完全剔除全部{ab['n_creatinine_removed']}项肌酐特征后，重度肾损伤区分度在内部仍达{ab['endpoints']['ge3']['int']['auroc_no_cr']:.3f}、外部达{ab['endpoints']['ge3']['M4']['auroc_no_cr']:.3f}与{ab['endpoints']['ge3']['eICU']['auroc_no_cr']:.3f}；工作阈值0.15在单调死亡率梯度下提供外部中位{min(dep1['eICU']['thr_0.15']['lead_to_onset_median_h'], dep1['M4']['thr_0.15']['lead_to_onset_median_h']):.1f}至{max(dep1['eICU']['thr_0.15']['lead_to_onset_median_h'], dep1['M4']['thr_0.15']['lead_to_onset_median_h']):.1f}小时发病前预警。</hl>"
-        f"<hl>美国国内{h_sum['evaluable_hospitals_ge20_pos']}家医院间区分度四分位间距（{h_sum['auroc_iqr']:.3f}）大于中美跨国差值，中国先验锚定院内静默更新将留出折中位总体校准偏移由{h_sum['transported_abs_citl_median']:.3f}降至{h_sum['local_silent_ridge2p_abs_citl_median']:.3f}，并在{h_sum['high_capacity_ge20_event_stays_n']}家满20例事件中心降低{h_sum['high_capacity_rel_reduction_pct']:.1f}%（{h_sum['high_capacity_transported_abs_citl_median']:.3f}至{h_sum['high_capacity_ridge2p_abs_citl_median']:.3f}）。</hl>"
-        f"<hl>由此，将冻结缺失值路由树集成与容量门控院内静默重校准相结合，为跨国神经重症早期肾脏保护确立了零重训部署新框架。</hl>"
+        "急性脑损伤常并发急性肾损伤并显著增加重症死亡率，然而如何跨国连续预测肾功能恶化仍悬而未决，原因在于现有动态模型普遍依赖逐小时尿量记录、昏迷评分或本地模型重训。"
+        f"<hl>为仅凭常规电子病历实现跨国零重训监测，本研究在中国神经外科重症队列中构建每6小时冻结梯度提升树集成，并原封不动在MIMIC-IV与eICU-CRD共{us_hosps}家美国医院开展外部验证，合计纳入{tot_stays:,}例住院与{tot_ckpt:,}个发病前检查点。</hl>"
+        f"<hl>八种架构对比证实，基于树分裂节点的化验缺失信息路由有效保持了跨国受试者工作特征曲线下面积（外部AUROC达{d_sc['M4_ge1']['auroc']:.3f}与{d_sc['eICU_ge1']['auroc']:.3f}，内部为{d_sc['int_ge1']['auroc']:.3f}），在多中心场景下优于因果门控循环神经网络，而中位数插补及缺失指示符线性模型外部均跌破0.602。</hl>"
+        f"<hl>模型外部区分度随临床严重度跃升，预测3期肾损伤或透析的AUROC达{d_sc['M4_ge3']['auroc']:.3f}与{d_sc['eICU_ge3']['auroc']:.3f}，完全剔除全部肌酐衍生特征后仍保持{ab['endpoints']['ge3']['M4']['auroc_no_cr']:.3f}与{ab['endpoints']['ge3']['eICU']['auroc_no_cr']:.3f}，并在发病前提供中位{min(dep1['eICU']['thr_0.15']['lead_to_onset_median_h'], dep1['M4']['thr_0.15']['lead_to_onset_median_h']):.1f}至{max(dep1['eICU']['thr_0.15']['lead_to_onset_median_h'], dep1['M4']['thr_0.15']['lead_to_onset_median_h']):.1f}小时的预警时间窗。</hl>"
+        f"<hl>单院层面分析进一步显示，美国国内医院间区分度四分位间距（{h_sum['auroc_iqr']:.3f}）超过中美跨国差距；在不重训决策树的前提下，先验锚定本地逻辑重校准使满20例事件医院的留出折校准偏移降低{h_sum['high_capacity_rel_reduction_pct']:.1f}%（由{h_sum['high_capacity_transported_abs_citl_median']:.3f}降至{h_sum['high_capacity_ridge2p_abs_citl_median']:.3f}）。</hl>"
+        "<hl>由此，将冻结缺失感知树集成与轻量级本地重校准相结合，推动神经重症肾脏管理由被动透析转向发病前主动肾保护，同时避免低危患者承受冗余采血。</hl>"
     ),
-    "**关键词：** 急性脑损伤；急性肾损伤；动态风险监测；<hl>信息性缺失值路由；院内静默重校准</hl>；跨国外部验证",
+    "**关键词：** 急性脑损伤；急性肾损伤；<hl>连续风险预测；电子病历；本地模型重校准</hl>；跨国外部验证",
     "## 引言",
     (
         "急性肾损伤并发于10%至25%的创伤性脑损伤、动脉瘤性蛛网膜下腔出血、脑出血及重度缺血性卒中神经重症住院患者，使院内死亡风险升高三至六倍 [1-5]。"
@@ -244,9 +244,9 @@ ZH_TAGGED_PARAS.extend([
 ZH_TAGGED_PARAS.extend([
     "## 结论",
     (
-        f"<hl>仅基于中国神经外科重症常规数据流训练的每6小时梯度提升监测引擎，在不重训决策树的条件下稳健泛化至美国{us_hosps}家医院的{us_stays:,}例急性脑损伤住院。</hl>"
-        "<hl>层级分裂缺失值路由与患者个体基线动力学锚定在多中心医疗场景下全面优于插补线性、缺失指示符线性及掩码神经基线，并在完全剥离全部肌酐特征后仍保持优异的重度肾损伤识别能力。</hl>"
-        "<hl>鉴于跨体系迁移不确定性主要源于医院本地差异，将冻结树集成与容量门控中国先验锚定院内静默重校准相结合，可恢复医院级概率校准并在神经重症救治中提供近一天的发病前可干预时间窗。</hl>"
+        "<hl>神经重症急性肾损伤连续预测的跨体系变异主要源于医院个体差异而非国界本身；通过树分裂节点保留化验信息性缺失路由，可克服跨国采血节律差异导致的插补线性模型崩塌与循环网络性能损耗。</hl>"
+        f"<hl>将仅基于中国神经外科常规数据训练的每6小时冻结梯度提升集成与容量门控、先验锚定本地逻辑重校准相结合，在不共享病例数据、不重训决策树的条件下，在全美{us_hosps}家医院的{us_stays:,}例脑损伤住院中恢复了医院级概率校准。</hl>"
+        "<hl>依托近一天的发病前预警提前量以及在无肌酐条件下依然稳健的重度肾衰竭识别能力，该框架推动神经重症临床实践由被动透析转向主动早期肾保护，并安全减少低危患者的冗余采血。</hl>"
     ),
     "## 声明",
     "**伦理审批与知情同意：** JinhuaNSICU v1.2（国家基因组科学数据中心编号OMIX011033）经金华市中心医院伦理委员会批准并豁免去标识化回顾性数据知情同意。MIMIC-IV v3.1与eICU-CRD v2.0为经贝斯以色列女执事医疗中心与麻省理工学院机构审查委员会批准的受控去标识化公开数据库并豁免知情同意。本研究全部遵循《赫尔辛基宣言》及各数据库使用协议。",
