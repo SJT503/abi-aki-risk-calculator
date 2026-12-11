@@ -1,6 +1,8 @@
 {
- "a": 0.005066537324736419,
- "b": 0.2684672844119455,
- "transform": "p_calibrated = sigmoid(a + b * logit(p_raw))",
- "note": "fitted on patient-grouped out-of-fold predictions of the JinhuaNSICU training split"
+  "a": -0.6718609471116705,
+  "b": 0.3269945665956915,
+  "a_severe": 0.1310221909892273,
+  "b_severe": 0.39267751153744485,
+  "transform": "p_calibrated = sigmoid(a + b * logit(p_raw))",
+  "note": "5-fold patient-grouped out-of-fold logit recalibration layers fitted strictly on JinhuaNSICU v1.2 80% training split"
 }

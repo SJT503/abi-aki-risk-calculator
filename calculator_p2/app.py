@@ -1,213 +1,207 @@
 # -*- coding: utf-8 -*-
-"""ABI-AKI Rolling Risk Calculator — Paper 2 (JinhuaNSICU-developed model)
-v3: upload-first single page (no tabs), plotly charts (CJK native), cached scoring.
+"""ABI-AKI Rolling Risk Calculator — Route B v2 (JinhuaNSICU v1.2-developed model)
+Upload-first single page, bilingual (English / 中文), Plotly trajectories, cached scoring.
 
 Run: streamlit run app.py
 """
 from __future__ import annotations
 
-import hashlib
+import io
+import warnings
 from pathlib import Path
 
 import pandas as pd
-import streamlit as st
 import plotly.graph_objects as go
-import plotly.express as px
+import streamlit as st
 
-import warnings
 warnings.filterwarnings("ignore", message="Trying to unpickle estimator")
-import riskcalc as rc
+import riskcalc as rc  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent
 EXAMPLES = ROOT / "examples_local"
-VERSION = "v2026.10.08 · JinhuaNSICU development"
+VERSION = "v2026.12.11 · Route B v2 · JinhuaNSICU v1.2 development"
 BAND_COLOR = ["#2e7d32", "#b8860b", "#c62828"]
 
-st.set_page_config(page_title="ABI-AKI Risk Calculator", page_icon="🧠", layout="wide")
+st.set_page_config(page_title="ABI-AKI Risk Calculator (v2)", page_icon="🧠", layout="wide")
 
-# ---- CSS (kept from Paper-1 final, minus gauge/tri/pin which are removed) ----
 st.markdown("""
 <style>
   :root { --ink:#1a2b3c; --muted:#5b7083; --accent:#0f6e8c; --card:#ffffff; --bg:#f6f8fa; --navy:#0f2f4a; }
   .stApp { background: var(--bg); font-family:'Source Sans Pro','Source Sans 3','Segoe UI','Noto Sans SC',system-ui,sans-serif; color:var(--ink); }
-  .block-container { padding-top:3.5rem; max-width:1380px; overflow:visible; }
+  .block-container { padding-top:3.2rem; max-width:1380px; overflow:visible; }
   section[data-testid="stSidebar"] { background:#fff; border-right:1px solid #e3e9ef; }
-  .banner { background:#fdecea; border:1px solid #f1b8b4; border-left:5px solid #c62828; color:#8e1b1b;
-            border-radius:10px; padding:9px 14px; margin-bottom:10px; font-size:.86rem; }
   .hdr { display:flex; align-items:center; gap:14px; padding:16px 22px; margin-bottom:14px;
          background:linear-gradient(90deg,#0f2f4a 0%,#0f6e8c 100%); border-radius:12px; color:#fff; }
   .hdr .badge { background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.35);
                 padding:3px 10px; border-radius:999px; font-size:.78rem; white-space:nowrap; }
-  .card { background:var(--card); border:1px solid #e3e9ef; border-radius:12px; padding:16px 18px; margin-bottom:10px; }
-  .risk-num { font-size:2.6rem; font-weight:700; line-height:1; margin-top:4px; }
-  .lbl { font-size:.78rem; text-transform:uppercase; letter-spacing:.8px; color:var(--muted); }
-  .sec { font-size:.95rem; font-weight:700; color:var(--navy); margin:2px 0 6px; }
   .kpi { padding:10px 12px; background:#f2f6f8; border-radius:10px; flex:1; }
   .kpi .v { font-size:1.15rem; font-weight:700; color:var(--ink); }
+  .lbl { font-size:.78rem; text-transform:uppercase; letter-spacing:.8px; color:var(--muted); }
   .evi { font-size:.85rem; color:var(--muted); line-height:1.55; }
   .evi b { color:var(--ink); }
   .info { background:#eef5f9; border:1px solid #c9dfeb; border-left:5px solid #0f6e8c; color:#18405a;
-          border-radius:10px; padding:10px 14px; margin-bottom:10px; font-size:.86rem;
-          line-height:1.5; overflow:visible; white-space:normal; }
+          border-radius:10px; padding:10px 14px; margin-bottom:10px; font-size:.86rem; line-height:1.5; }
   .keyres { background:#fff8e1; border:1px solid #f3d27a; border-left:5px solid #e0a100; border-radius:10px;
             padding:10px 14px; margin-top:8px; }
   .keytag { display:inline-block; background:#e0a100; color:#fff; font-weight:700; font-size:.72rem;
             letter-spacing:.8px; padding:2px 9px; border-radius:999px; margin-right:8px; vertical-align:middle; }
-  .keyres .v { font-size:1.9rem; font-weight:800; color:var(--ink); line-height:1.15; }
-  .sevnum { font-size:1.8rem; font-weight:700; color:var(--ink); line-height:1.1; }
+  .keyres .v { font-size:1.85rem; font-weight:800; color:var(--ink); line-height:1.15; }
   .foot { font-size:.78rem; color:var(--muted); margin-top:8px; }
-  .upzone { border:2px dashed #b0bec5; border-radius:14px; padding:20px 24px; text-align:center;
-            background:#fafcfd; margin:8px 0 14px; }
-  .upzone .big { font-size:1.1rem; font-weight:600; color:var(--navy); margin-bottom:6px; }
-  .upzone .sub { font-size:.82rem; color:var(--muted); }
-  .exbtn { display:inline-block; margin:6px 8px 0 0; }
 </style>
 """, unsafe_allow_html=True)
 
-# ---- i18n ----
 S = {
-"en": dict(
-    banner="<b>Externally validated on MIMIC-IV (7,442 stays) and eICU-CRD (9,071 stays, 171 hospitals).</b> "
-           "Designed for clinical decision support; run silent-mode evaluation, confirm thresholds and recalibrate "
-           "locally before clinical use.",
-    subtitle="Rolling 48-h incident AKI prediction at 6-h checkpoints · any AKI (≥Stage 1) + severe AKI (≥Stage 3)",
-    up_title="Upload Patient Data",
-    up_hint="Drag & drop a CSV file, or click to browse. Columns: <code>stay_id</code>, <code>t_hr</code> + 166 model features "
-            "(blank = missing, handled natively). Download the template in the sidebar.",
-    up_btn="Choose CSV file",
-    or_lbl="— or load an example —",
-    ex=["Example A · stable, low risk", "Example B · rising any-AKI risk",
-        "Example C · severe-AKI high risk"],
-    results="Results",
-    kpi_lbl=["Checkpoints", "Peak any-AKI (calibrated)", "First ≥0.15 (working)", "Peak severe-AKI (raw)"],
-    never="not reached",
-    chart_any="Any-AKI · calibrated probability",
-    chart_sev="Severe-AKI · raw probability (log scale)",
-    x_label="ICU hour (checkpoint)",
-    y_any="Calibrated probability",
-    y_sev="Raw probability (log scale)",
-    working="0.15 working threshold",
-    sev_ref="median-input reference",
-    table_lbl="Scored checkpoints",
-    dl_btn="⬇ Download scored checkpoints (all stays)",
-    stay_lbl="Stay",
-    evi_lbl="Model evidence",
-    key=("KEY RESULT", "Severe AKI (≥Stage 3) · external AUROC", "0.922 · 0.878",
-         "MIMIC-IV · eICU-CRD · 95% CI 0.882–0.954 · 0.791–0.953 · 87 / 83 event stays",
-         "Severe AKI, the endpoint that calls for nephrology review and RRT readiness, "
-         "was the best-discriminated endpoint in both external cohorts."),
-    kpi=[("Internal · any AKI", "0.815", "JinhuaNSICU test · 208 stays", "95% CI 0.754–0.872"),
-         ("External · any AKI", "0.769 · 0.777", "MIMIC-IV · eICU-CRD", "95% CI 0.748–0.791 · 0.759–0.795"),
-         ("Calibration slope", "0.909 · 0.839 · 0.881", "int · MIMIC-IV · eICU-CRD", "recalibrated (raw 0.244 · 0.225 · 0.236)")],
-    evi_body=("<b>Model</b>: LightGBM, class-weighted; 166 of 280 candidate features (static · rolling · LOCF · trends · medications)<br>"
-              "<b>Endpoint</b>: incident AKI within 48 h by KDIGO creatinine — any AKI ≥Stage 1 (primary) · severe AKI ≥Stage 3 (secondary)<br>"
-              "<b>Cohorts</b>: n = 1,033 / 7,442 / 9,071 — JinhuaNSICU dev / MIMIC-IV ext / eICU-CRD ext; no refitting externally<br>"
-              "<b>Explainability</b>: SHAP — creatinine ratio leads (1.476, ≈2× age 0.776)<br>"
-              "<b>Inputs excluded by design</b>: no urine output, no GCS"),
-    cols={"t_hr":"ICU hour","any_p_cal":"Any-AKI calibrated","band_lbl":"Band","severe_p_raw":"Severe-AKI raw","alert":"≥0.15"},
-    foot="Computed locally; uploaded files are not stored or transmitted.",
-    bands=["LOW","INTERMEDIATE","HIGH"],
-    sev_note="ranking score — no calibrated probability scale",
-    side_cal="Frozen recalibration layer",
-    side_cal_src="any-AKI only · read from model/calibration.json",
-    side_tpl="Batch template",
-    side_tpl_btn="⬇ Download 166-column CSV template",
-    side_tpl_cap="stay_id, t_hr + 166 model features (one median row)",
-),
-"zh": dict(
-    banner="<b>已在 MIMIC-IV（7,442 住院次）和 eICU-CRD（9,071 住院次，171 家医院）完成外部验证。</b>"
-           "面向临床决策支持设计；临床使用前须在本地进行静默运行评估、确认阈值并重新校准。",
-    subtitle="每 6 小时检查点滚动预测未来 48 h 新发 AKI · any AKI（≥1 期）+ severe AKI（≥3 期）",
-    up_title="上传患者数据",
-    up_hint="拖拽或点击上传 CSV 文件。列：<code>stay_id</code>、<code>t_hr</code> + 166 个模型特征（空白 = 缺失，模型原生处理）。模板可在侧栏下载。",
-    up_btn="选择 CSV 文件",
-    or_lbl="— 或加载示例 —",
-    ex=["示例 A · 平稳低风险", "示例 B · any-AKI 风险缓慢上升", "示例 C · severe-AKI 高风险"],
-    results="结果",
-    kpi_lbl=["检查点数", "any-AKI 校准峰值", "首次 ≥0.15（工作阈值）", "severe-AKI raw 峰值"],
-    never="未达到",
-    chart_any="any-AKI · 校准概率",
-    chart_sev="severe-AKI · raw 概率（对数刻度）",
-    x_label="ICU 小时（检查点）",
-    y_any="校准概率",
-    y_sev="raw 概率（对数刻度）",
-    working="0.15 工作阈值",
-    sev_ref="中位输入参考",
-    table_lbl="检查点打分表",
-    dl_btn="⬇ 下载检查点打分（全部住院次）",
-    stay_lbl="住院次",
-    evi_lbl="模型证据",
-    key=("关键结果", "Severe AKI（≥3 期）· 外部 AUROC", "0.922 · 0.878",
-         "MIMIC-IV · eICU-CRD · 95% CI 0.882–0.954 · 0.791–0.953 · 事件住院次 87 / 83",
-         "Severe AKI（需肾内科会诊和 RRT 准备的终点）在两个外部队列中均为区分度最高的终点。"),
-    kpi=[("内部验证 · any AKI", "0.815", "JinhuaNSICU 测试集 · 208 住院次", "95% CI 0.754–0.872"),
-         ("外部验证 · any AKI", "0.769 · 0.777", "MIMIC-IV · eICU-CRD", "95% CI 0.748–0.791 · 0.759–0.795"),
-         ("校准斜率", "0.909 · 0.839 · 0.881", "内部 · MIMIC-IV · eICU-CRD", "重校准后（原始 0.244 · 0.225 · 0.236）")],
-    evi_body=("<b>模型</b>：LightGBM（类加权），280 个候选特征中选定 166 个（静态 · 滚动窗 · LOCF · 趋势 · 用药）<br>"
-              "<b>终点</b>：未来 48 h 新发 AKI（KDIGO 肌酐标准）——any AKI ≥1 期（主要）· severe AKI ≥3 期（次要）<br>"
-              "<b>队列</b>：n = 1,033 / 7,442 / 9,071——JinhuaNSICU 开发 / MIMIC-IV 外部 / eICU-CRD 外部；外部不重拟合<br>"
-              "<b>可解释性</b>：SHAP——当前/基线肌酐比居首（1.476，约为年龄 0.776 的 2 倍）<br>"
-              "<b>设计上排除的输入</b>：无尿量，无 GCS"),
-    cols={"t_hr":"ICU 小时","any_p_cal":"any-AKI 校准","band_lbl":"风险带","severe_p_raw":"severe-AKI raw","alert":"≥0.15"},
-    foot="本地计算；上传文件不存储、不传输。",
-    bands=["低风险","中风险","高风险"],
-    sev_note="排名分——无校准概率刻度",
-    side_cal="冻结重校准层",
-    side_cal_src="仅 any-AKI · 运行时读取 model/calibration.json",
-    side_tpl="批量模板",
-    side_tpl_btn="⬇ 下载 166 列 CSV 模板",
-    side_tpl_cap="stay_id、t_hr + 166 个模型特征（一行中位数）",
-),
+    "en": dict(
+        banner="<b>Externally validated without tree refitting on MIMIC-IV (9,879 stays) and eICU-CRD (9,932 stays, 173 US hospitals).</b> "
+               "Designed for clinical decision support; run local silent-mode warmup and confirm thresholds locally before clinical activation.",
+        subtitle="Rolling 48-h incident AKI surveillance at 6-h pre-onset checkpoints · Any AKI (≥Stage 1 / RRT) + Severe AKI (Stage 3 / RRT)",
+        up_title="Upload Longitudinal Checkpoint Data",
+        up_hint="Upload a CSV with <code>stay_id</code>, <code>t_hr</code> + 236 routine EHR features (blank = native missingness routing). Download the 236-feature CSV template in the sidebar.",
+        up_btn="Choose CSV file",
+        ex=["Example A · stable, low risk", "Example B · rising Any-AKI risk", "Example C · Severe-AKI high risk"],
+        results="Surveillance Trajectory",
+        kpi_lbl=["Checkpoints", "Peak Any-AKI (calibrated)", "First ≥0.15 alert", "Peak Severe-AKI (calibrated)"],
+        never="not reached",
+        chart_any="Any AKI (≥Stage 1 / RRT) · calibrated probability",
+        chart_sev="Severe AKI (Stage 3 / RRT) · calibrated probability",
+        x_label="ICU hour (pre-onset checkpoint)",
+        y_any="Calibrated 48-h probability",
+        y_sev="Calibrated 48-h probability",
+        working="0.15 working threshold",
+        sev_working="0.03 escalation threshold",
+        table_lbl="Scored pre-onset checkpoints",
+        dl_btn="⬇ Download scored checkpoints (CSV)",
+        stay_lbl="Stay",
+        evi_lbl="Route B v2 Model Evidence & Declarations",
+        key=("KEY RESULT", "Severe AKI (Stage 3 or RRT) · external AUROC", "0.844 · 0.812",
+             "MIMIC-IV (95% CI 0.796–0.885; 175 event stays) · eICU-CRD (95% CI 0.765–0.856; 145 event stays) · Creatinine-free ablation: 0.821 · 0.790",
+             "Severe AKI / RRT — the clinical escalation endpoint — achieved the strongest cross-national discrimination and survived complete removal of all 15 creatinine features."),
+        kpi=[
+            ("Internal · Any AKI", "0.804", "JinhuaNSICU holdout · 879 stays", "95% CI 0.753–0.850 (Dev CV Severe: 0.929)"),
+            ("External · Any AKI", "0.701 · 0.706", "MIMIC-IV · eICU-CRD (19,811 US stays)", "95% CI 0.687–0.715 · 0.687–0.723"),
+            ("Calibration & Silent Update", "0.948 · 0.913", "MIMIC-IV · eICU-CRD transported slope", "50% local warmup cuts holdout |CITL| (0.441 → 0.397)"),
+        ],
+        evi_body=(
+            "<b>Model</b>: Frozen class-weighted LightGBM with native missingness routing; 236 of 377 harmonized features selected via 5-fold patient-grouped CV<br>"
+            "<b>Cohorts</b>: 24,193 ICU stays (22,182 unique patients; 269,000 strictly pre-onset 6-h checkpoints) — JinhuaNSICU v1.2 (3,503 dev + 879 test) · MIMIC-IV v3.1 (9,879) · eICU-CRD v2.0 (9,932 across 173 hospitals)<br>"
+            "<b>Pre-onset lead time (@0.15)</b>: Median 16.3 h (Jinhua, NNE 3.27) · 20.6 h (MIMIC-IV, NNE 2.46) · 20.4 h (eICU-CRD, NNE 2.90)<br>"
+            "<b>Inputs excluded by design</b>: No hourly urine output, no bedside coma scale<br>"
+            "<b>Authors & Affiliations</b>: Jiangtao Sheng¹*, Xueer Liu¹, Runmin Lin¹, Qiaochu Sun¹, Xiaoxuan Chen¹, Kangsheng Li¹, Weiqiang Chen²* "
+            "(¹ Department of Microbiology and Immunology, Shantou University Medical College; ² Department of Neurosurgery, The First Affiliated Hospital of Shantou University Medical College)<br>"
+            "<b>Funding</b>: The authors received no specific funding for this work."
+        ),
+        cols={"t_hr": "ICU hour", "any_p_cal": "Any-AKI cal", "band_lbl": "Risk band", "severe_p_cal": "Severe-AKI cal", "alert": "≥0.15"},
+        foot="Computed locally; uploaded files are never stored or transmitted. The authors received no specific funding for this work.",
+        bands=["LOW", "INTERMEDIATE", "HIGH"],
+        side_cal="Frozen 5-fold OOF recalibration",
+        side_cal_src="read from model/calibration.json",
+        side_tpl="Batch CSV template",
+        side_tpl_btn="⬇ Download 236-feature CSV template",
+        side_tpl_cap="stay_id, t_hr + 236 model features (Jinhua dev medians)",
+    ),
+    "zh": dict(
+        banner="<b>已在 MIMIC-IV（9,879 住院次）与 eICU-CRD（9,932 住院次，173 家美国医院）完成零重训跨国外部验证。</b>"
+               "面向临床决策支持设计；正式启用前须在本院开展静默预热评估并确认本地阈值。",
+        subtitle="每 6 小时严格发病前检查点滚动预测未来 48 h 新发 AKI · Any AKI（≥1 期/RRT）+ Severe AKI（3 期/RRT）",
+        up_title="上传纵向检查点数据",
+        up_hint="上传包含 <code>stay_id</code>、<code>t_hr</code> + 236 项常规 EHR 特征的 CSV 文件（空白 = 原生缺失路由）。可在左侧栏下载 236 列模板。",
+        up_btn="选择 CSV 文件",
+        ex=["示例 A · 平稳低风险", "示例 B · Any-AKI 风险渐进升高", "示例 C · Severe-AKI 高危失代偿"],
+        results="滚动监测轨迹",
+        kpi_lbl=["检查点数", "Any-AKI 校准峰值", "首次 ≥0.15 预警", "Severe-AKI 校准峰值"],
+        never="未触发",
+        chart_any="Any AKI（≥1 期/RRT）· 校准概率",
+        chart_sev="Severe AKI（3 期/RRT）· 校准概率",
+        x_label="ICU 小时（发病前检查点）",
+        y_any="未来 48 h 校准概率",
+        y_sev="未来 48 h 校准概率",
+        working="0.15 工作阈值",
+        sev_working="0.03 重度升级阈值",
+        table_lbl="发病前检查点评分明细",
+        dl_btn="⬇ 下载评分结果（CSV）",
+        stay_lbl="住院次",
+        evi_lbl="Route B v2 模型循证依据与声明",
+        key=("核心结果", "Severe AKI（3 期或 RRT）· 跨国外部 AUROC", "0.844 · 0.812",
+             "MIMIC-IV（95% CI 0.796–0.885；175 例事件住院）· eICU-CRD（95% CI 0.765–0.856；145 例事件住院）· 完全去肌酐消融：0.821 · 0.790",
+             "临床需启动肾脏科会诊与透析准备的重度终点在两大美国外部队列中区分度最高，且完全剔除全部 15 项肌酐衍生特征后依然稳健。"),
+        kpi=[
+            ("内部留出 · Any AKI", "0.804", "金华 20% 留出集 · 879 住院次", "95% CI 0.753–0.850（开发集 CV 重度：0.929）"),
+            ("跨国外部 · Any AKI", "0.701 · 0.706", "MIMIC-IV · eICU-CRD（19,811 住院次）", "95% CI 0.687–0.715 · 0.687–0.723"),
+            ("校准斜率与院内静默更新", "0.948 · 0.913", "MIMIC-IV · eICU-CRD 迁移斜率", "院内 50% 静默预热降低留出折 |CITL|（0.441 → 0.397）"),
+        ],
+        evi_body=(
+            "<b>模型</b>：冻结类加权 LightGBM（原生缺失值路由）；377 项跨国对齐候选中经 5 折患者级 CV 选定 236 项特征<br>"
+            "<b>三队列规模</b>：共 24,193 例 ICU 住院（22,182 名唯一患者；269,000 个严格发病前 6 h 检查点）——金华 v1.2（开发 3,503 + 测试 879）· MIMIC-IV v3.1（9,879）· eICU-CRD v2.0（173 家医院 9,932）<br>"
+            "<b>发病前预警提前量（@0.15）</b>：中位 16.3 h（金华，NNE 3.27）· 20.6 h（MIMIC-IV，NNE 2.46）· 20.4 h（eICU-CRD，NNE 2.90）<br>"
+            "<b>设计上排除的输入</b>：无需逐小时护理尿量，无需床旁昏迷评分<br>"
+            "<b>作者与单位</b>：Jiangtao Sheng¹*, Xueer Liu¹, Runmin Lin¹, Qiaochu Sun¹, Xiaoxuan Chen¹, Kangsheng Li¹, Weiqiang Chen²* "
+            "（¹ 汕头大学医学院微生物学与免疫学教研室；² 汕头大学医学院第一附属医院神经外科）<br>"
+            "<b>基金资助</b>：本研究未获专项基金资助（The authors received no specific funding for this work）。"
+        ),
+        cols={"t_hr": "ICU 小时", "any_p_cal": "Any-AKI 校准", "band_lbl": "风险带", "severe_p_cal": "Severe-AKI 校准", "alert": "≥0.15"},
+        foot="全部在本地计算，上传文件不存储、不外传。本研究未获专项基金资助。",
+        bands=["低风险", "中风险", "高风险"],
+        side_cal="冻结 5 折 OOF 重校准层",
+        side_cal_src="运行时读取 model/calibration.json",
+        side_tpl="批量 CSV 模板",
+        side_tpl_btn="⬇ 下载 236 列 CSV 模板",
+        side_tpl_cap="stay_id、t_hr + 236 项特征（金华开发集中位数）",
+    ),
 }
 
-SUP = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
-def fmt_p(p):
-    if p >= 0.001: return f"{p*100:.1f}%"
-    m, e = f"{p:.1e}".split("e")
-    return f"{m} × 10{str(int(e)).translate(SUP)}"
 
 @st.cache_resource
 def load():
     return rc.load_models()
-M = load()
-SEV_REF = rc.severe_reference(M)
 
-# ---- sidebar ----
+
+M = load()
+
 with st.sidebar:
     LANG = st.radio("Language / 语言", ["English", "中文"], index=0, label_visibility="collapsed", key="lang")
     T = S["en" if LANG == "English" else "zh"]
     st.divider()
     st.markdown(f"**{T['side_cal']}**")
-    st.markdown(f"<div class='evi' style='font-size:.82rem'>p_cal = sigmoid(a + b · logit p)<br>"
-                f"a = <b>{M['a']:.6f}</b> · b = <b>{M['b']:.6f}</b><br>{T['side_cal_src']}</div>", unsafe_allow_html=True)
+    st.markdown(
+        f"<div class='evi' style='font-size:.82rem'>p_cal = sigmoid(a + b · logit p)<br>"
+        f"Any: a = <b>{M['a']:.4f}</b> · b = <b>{M['b']:.4f}</b><br>"
+        f"Severe: a = <b>{M['a_severe']:.4f}</b> · b = <b>{M['b_severe']:.4f}</b><br>{T['side_cal_src']}</div>",
+        unsafe_allow_html=True,
+    )
     st.divider()
     st.markdown(f"**{T['side_tpl']}**")
     st.caption(T["side_tpl_cap"])
-    st.download_button(T["side_tpl_btn"], rc.template_frame(M).to_csv(index=False).encode(),
-                       "feature_template.csv", "text/csv")
+    st.download_button(
+        T["side_tpl_btn"],
+        rc.template_frame(M).to_csv(index=False).encode(),
+        "feature_template.csv",
+        "text/csv",
+    )
     st.divider()
     st.caption(VERSION)
 
-# ---- header ----
 st.markdown(f'<div class="info">ℹ️ {T["banner"]}</div>', unsafe_allow_html=True)
-st.markdown("""
+st.markdown(
+    f"""
 <div class="hdr">
   <div style="font-size:1.9rem">🧠</div>
   <div>
-    <div style="font-size:1.28rem;font-weight:700">Acute Brain Injury · Rolling AKI Risk</div>
-    <div style="font-size:.82rem;opacity:.9">{}</div>
+    <div style="font-size:1.28rem;font-weight:700">Acute Brain Injury · Rolling AKI Surveillance</div>
+    <div style="font-size:.82rem;opacity:.9">{T["subtitle"]}</div>
   </div>
-  <div class="badge" style="margin-left:auto">{}</div>
+  <div class="badge" style="margin-left:auto">{VERSION}</div>
 </div>
-""".format(T["subtitle"], VERSION), unsafe_allow_html=True)
+""",
+    unsafe_allow_html=True,
+)
 
-# ---- data input (upload + examples, same card) ----
+
 @st.cache_data
 def score_csv_bytes(raw: bytes):
-    import io as _io
-    df = pd.read_csv(_io.BytesIO(raw))
+    df = pd.read_csv(io.BytesIO(raw))
     s, miss = rc.score_frame(df, M)
     return df, s, miss
+
 
 @st.cache_data
 def score_example(path_str: str):
@@ -215,41 +209,35 @@ def score_example(path_str: str):
     s, miss = rc.score_frame(df, M)
     return df, s, miss
 
+
 st.markdown(f"### {T['up_title']}")
+up = st.file_uploader(T["up_btn"], type=["csv"], key="csv_up", label_visibility="collapsed")
 
-up = st.file_uploader(T["up_btn"], type=["csv"], key="csv_up",
-                      label_visibility="collapsed",
-                      help=None)
-
-# example buttons (always visible, not behind a tab)
 c_ex1, c_ex2, c_ex3 = st.columns(3)
 ex_clicked = None
 with c_ex1:
-    if st.button(T["ex"][0], key="ex0", use_container_width=True): ex_clicked = 0
+    if st.button(T["ex"][0], key="ex0", use_container_width=True):
+        ex_clicked = 0
 with c_ex2:
-    if st.button(T["ex"][1], key="ex1", use_container_width=True): ex_clicked = 1
+    if st.button(T["ex"][1], key="ex1", use_container_width=True):
+        ex_clicked = 1
 with c_ex3:
-    if st.button(T["ex"][2], key="ex2", use_container_width=True): ex_clicked = 2
+    if st.button(T["ex"][2], key="ex2", use_container_width=True):
+        ex_clicked = 2
 
 st.caption(T["up_hint"])
 
-# ---- score ----
-df = scored = miss = None
 if up is not None:
-    raw = up.getvalue()
-    df, scored, miss = score_csv_bytes(raw)
+    df, scored, miss = score_csv_bytes(up.getvalue())
 elif ex_clicked is not None:
     ex_names = ["demo_low_rise.csv", "demo_intermediate.csv", "demo_rapid_rise.csv"]
-    ex_path = str(EXAMPLES / ex_names[ex_clicked])
-    df, scored, miss = score_example(ex_path)
+    df, scored, miss = score_example(str(EXAMPLES / ex_names[ex_clicked]))
 else:
-    # always show a default example so results never disappear
     df, scored, miss = score_example(str(EXAMPLES / "demo_low_rise.csv"))
 
 if miss:
-    st.warning(f"{len(miss)} of 166 feature columns absent → treated as missing (NaN): {', '.join(miss[:6])}")
+    st.warning(f"{len(miss)} of 236 feature columns absent → routed natively as NaN: {', '.join(miss[:6])}")
 
-# ---- results (same page, below input) ----
 if scored is not None:
     st.markdown(f"### {T['results']}")
     stays = list(pd.unique(scored["stay_id"]))
@@ -264,92 +252,108 @@ if scored is not None:
         r["t_hr"] = range(24, 24 + 6 * len(r), 6)
     x = r["t_hr"].to_numpy()
     pk_val = float(r["any_p_cal"].max())
+    pk_sev = float(r["severe_p_cal"].max())
     pk_band = rc.band(pk_val)
     first_alert = r.loc[r["any_p_cal"] >= rc.ANY_WORKING, "t_hr"]
-    kv = [str(len(r)), f"{pk_val*100:.1f}%",
-          (f"{int(first_alert.iloc[0])} h" if len(first_alert) else T["never"]),
-          fmt_p(float(r["severe_p_raw"].max()))]
+    kv = [
+        str(len(r)),
+        f"{pk_val * 100:.1f}%",
+        (f"{int(first_alert.iloc[0])} h" if len(first_alert) else T["never"]),
+        f"{pk_sev * 100:.2f}%",
+    ]
 
-    # KPI row
     c_k = st.columns(4)
     for j in range(4):
         with c_k[j]:
             color = BAND_COLOR[pk_band] if j == 1 else "#1a2b3c"
-            st.markdown(f'<div class="kpi"><div class="lbl">{T["kpi_lbl"][j]}</div>'
-                        f'<div class="v" style="color:{color};font-size:1.3rem">{kv[j]}</div></div>',
-                        unsafe_allow_html=True)
+            st.markdown(
+                f'<div class="kpi"><div class="lbl">{T["kpi_lbl"][j]}</div>'
+                f'<div class="v" style="color:{color};font-size:1.3rem">{kv[j]}</div></div>',
+                unsafe_allow_html=True,
+            )
 
-    # plotly charts (side by side)
     cA, cB = st.columns(2)
     with cA:
         fig1 = go.Figure()
-        fig1.add_trace(go.Scatter(x=x, y=r["any_p_cal"], mode="lines+markers",
-                                   line=dict(color="#0f6e8c", width=2.5), marker=dict(size=6),
-                                   name=T["chart_any"], hovertemplate="h %{x}: %{y:.1%}<extra></extra>"))
+        fig1.add_trace(
+            go.Scatter(
+                x=x, y=r["any_p_cal"], mode="lines+markers",
+                line=dict(color="#0f6e8c", width=2.5), marker=dict(size=6),
+                name=T["chart_any"], hovertemplate="h %{x}: %{y:.1%}<extra></extra>",
+            )
+        )
         fig1.add_hline(y=0.15, line_dash="dash", line_color="#c62828", line_width=2,
                        annotation_text=T["working"], annotation_position="top right")
         fig1.add_hline(y=0.10, line_dash="dot", line_color="#8a9aa8", line_width=1)
-        fig1.add_hline(y=0.20, line_dash="dot", line_color="#8a9aa8", line_width=1)
-        ymax = max(0.30, pk_val * 1.2)
-        fig1.update_layout(title=T["chart_any"], xaxis_title=T["x_label"], yaxis_title=T["y_any"],
-                           yaxis_range=[0, ymax], yaxis_tickformat=".0%",
-                           height=320, margin=dict(l=50, r=20, t=45, b=40),
-                           plot_bgcolor="white", paper_bgcolor="white",
-                           font=dict(family="Source Sans Pro, Noto Sans SC, sans-serif", size=12))
+        fig1.update_layout(
+            title=T["chart_any"], xaxis_title=T["x_label"], yaxis_title=T["y_any"],
+            yaxis_range=[0, max(0.30, pk_val * 1.2)], yaxis_tickformat=".0%",
+            height=320, margin=dict(l=50, r=20, t=45, b=40),
+            plot_bgcolor="white", paper_bgcolor="white",
+        )
         fig1.update_xaxes(gridcolor="#e8edf2")
         fig1.update_yaxes(gridcolor="#e8edf2")
         st.plotly_chart(fig1, use_container_width=True, key="chart_any_fig")
 
     with cB:
         fig2 = go.Figure()
-        fig2.add_trace(go.Scatter(x=x, y=r["severe_p_raw"], mode="lines+markers",
-                                   line=dict(color="#5b7083", width=2.5), marker=dict(size=6),
-                                   name=T["chart_sev"], hovertemplate="h %{x}: %{y:.2e}<extra></extra>"))
-        fig2.add_hline(y=SEV_REF, line_dash="dash", line_color="#c62828", line_width=1.5,
-                       annotation_text=T["sev_ref"], annotation_position="top right")
-        fig2.update_layout(title=T["chart_sev"], xaxis_title=T["x_label"], yaxis_title=T["y_sev"],
-                           yaxis_type="log", yaxis_range=[-8, 0],
-                           height=320, margin=dict(l=60, r=20, t=45, b=40),
-                           plot_bgcolor="white", paper_bgcolor="white",
-                           font=dict(family="Source Sans Pro, Noto Sans SC, sans-serif", size=12))
-        fig2.update_yaxes(tickvals=[1e-8, 1e-6, 1e-4, 1e-2, 1e0],
-                          ticktext=["0.000001%", "0.0001%", "0.01%", "1%", "100%"])
+        fig2.add_trace(
+            go.Scatter(
+                x=x, y=r["severe_p_cal"], mode="lines+markers",
+                line=dict(color="#8e1b1b", width=2.5), marker=dict(size=6),
+                name=T["chart_sev"], hovertemplate="h %{x}: %{y:.2%}<extra></extra>",
+            )
+        )
+        fig2.add_hline(y=0.03, line_dash="dash", line_color="#c62828", line_width=2,
+                       annotation_text=T["sev_working"], annotation_position="top right")
+        fig2.update_layout(
+            title=T["chart_sev"], xaxis_title=T["x_label"], yaxis_title=T["y_sev"],
+            yaxis_range=[0, max(0.08, pk_sev * 1.25)], yaxis_tickformat=".1%",
+            height=320, margin=dict(l=55, r=20, t=45, b=40),
+            plot_bgcolor="white", paper_bgcolor="white",
+        )
         fig2.update_xaxes(gridcolor="#e8edf2")
         fig2.update_yaxes(gridcolor="#e8edf2")
         st.plotly_chart(fig2, use_container_width=True, key="chart_sev_fig")
 
-    # KEY RESULT badge + severe raw
-    st.markdown(f"""
+    st.markdown(
+        f"""
     <div class="keyres">
       <span class="keytag">{T['key'][0]}</span><span class="lbl">{T['key'][1]}</span>
       <div class="v">{T['key'][2]}</div>
       <div class="evi">{T['key'][3]}</div>
       <div class="evi" style="margin-top:4px"><b>{T['key'][4]}</b></div>
     </div>
-    """, unsafe_allow_html=True)
+    """,
+        unsafe_allow_html=True,
+    )
 
-    # table
     show = r.copy()
     show["band_lbl"] = [T["bands"][b] for b in show["band"]]
     show["alert"] = show["any_p_cal"] >= rc.ANY_WORKING
     show["any_p_cal"] = (show["any_p_cal"] * 100).round(1)
+    show["severe_p_cal"] = (show["severe_p_cal"] * 100).round(2)
     C = T["cols"]
     st.markdown(f"**{T['table_lbl']}**")
-    st.dataframe(show[["t_hr", "any_p_cal", "band_lbl", "severe_p_raw", "alert"]],
-                 hide_index=True, use_container_width=True, column_config={
-        "t_hr": st.column_config.NumberColumn(C["t_hr"], format="%d"),
-        "any_p_cal": st.column_config.NumberColumn(C["any_p_cal"], format="%.1f%%"),
-        "severe_p_raw": st.column_config.NumberColumn(C["severe_p_raw"], format="%.2e"),
-        "alert": st.column_config.CheckboxColumn(C["alert"]),
-    })
-    st.download_button(T["dl_btn"], scored.to_csv(index=False).encode(),
-                       "scored_checkpoints.csv", "text/csv")
+    st.dataframe(
+        show[["t_hr", "any_p_cal", "band_lbl", "severe_p_cal", "alert"]],
+        hide_index=True,
+        use_container_width=True,
+        column_config={
+            "t_hr": st.column_config.NumberColumn(C["t_hr"], format="%d"),
+            "any_p_cal": st.column_config.NumberColumn(C["any_p_cal"], format="%.1f%%"),
+            "severe_p_cal": st.column_config.NumberColumn(C["severe_p_cal"], format="%.2f%%"),
+            "alert": st.column_config.CheckboxColumn(C["alert"]),
+        },
+    )
+    st.download_button(T["dl_btn"], scored.to_csv(index=False).encode(), "scored_checkpoints.csv", "text/csv")
 
-# ---- model evidence (collapsible, bottom) ----
 with st.expander(f"📋 {T['evi_lbl']}", expanded=False):
     k1, k2, k3 = T["kpi"]
-    kp = lambda x: (f'<div class="kpi" style="flex:1"><div class="lbl">{x[0]}</div><div class="v">{x[1]}</div>'
-                    f'<div class="evi">{x[2]}<br>{x[3]}</div></div>')
+    kp = lambda x: (
+        f'<div class="kpi" style="flex:1"><div class="lbl">{x[0]}</div><div class="v">{x[1]}</div>'
+        f'<div class="evi">{x[2]}<br>{x[3]}</div></div>'
+    )
     st.markdown(f'<div style="display:flex;gap:10px;margin:8px 0">{kp(k1)}{kp(k2)}{kp(k3)}</div>', unsafe_allow_html=True)
     st.markdown(f'<div class="evi">{T["evi_body"]}</div>', unsafe_allow_html=True)
 

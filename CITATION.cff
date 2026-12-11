@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this software or frozen model weights, please cite our study."
+title: "Transnational validation of rolling acute kidney injury prediction developed in China after brain injury"
+license: MIT
+repository-code: "https://github.com/SJT503/abi-aki-risk-calculator"
+authors:
+  - family-names: Sheng
+    given-names: Jiangtao
+    orcid: "https://orcid.org/0000-0003-2438-7345"
+    affiliation: "Department of Microbiology and Immunology, Shantou University Medical College, Shantou, Guangdong, China"
+  - family-names: Liu
+    given-names: Xueer
+    affiliation: "Department of Microbiology and Immunology, Shantou University Medical College, Shantou, Guangdong, China"
+  - family-names: Lin
+    given-names: Runmin
+    affiliation: "Department of Microbiology and Immunology, Shantou University Medical College, Shantou, Guangdong, China"
+  - family-names: Sun
+    given-names: Qiaochu
+    affiliation: "Department of Microbiology and Immunology, Shantou University Medical College, Shantou, Guangdong, China"
+  - family-names: Chen
+    given-names: Xiaoxuan
+    affiliation: "Department of Microbiology and Immunology, Shantou University Medical College, Shantou, Guangdong, China"
+  - family-names: Li
+    given-names: Kangsheng
+    affiliation: "Department of Microbiology and Immunology, Shantou University Medical College, Shantou, Guangdong, China"
+  - family-names: Chen
+    given-names: Weiqiang
+    orcid: "https://orcid.org/0000-0002-2612-0890"
+    affiliation: "Department of Neurosurgery, The First Affiliated Hospital of Shantou University Medical College, Shantou, Guangdong, China"

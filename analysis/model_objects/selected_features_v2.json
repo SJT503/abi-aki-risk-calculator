@@ -1,0 +1,1432 @@
+{
+  "n_candidates": 377,
+  "n_selected": 236,
+  "curve": {
+    "90.0%": 122,
+    "95.0%": 159,
+    "98.0%": 205,
+    "99.0%": 236,
+    "99.5%": 260,
+    "99.9%": 294
+  },
+  "selected_features": [
+    "cl_locf",
+    "cr_locf_delta_base",
+    "total_bilirubin_locf",
+    "age",
+    "albumin_locf",
+    "cr_base",
+    "platelets_locf",
+    "na_locf",
+    "glu_locf",
+    "wbc_locf",
+    "cr_locf_ratio_base",
+    "bun_cr_ratio",
+    "cr_locf",
+    "phos_locf",
+    "mg_locf",
+    "bun_locf",
+    "rdw_locf",
+    "cr_last48",
+    "hr_rate_min",
+    "base_excess_min",
+    "cr_sd48",
+    "k_locf",
+    "ag_max",
+    "po2_locf",
+    "inr_locf",
+    "pH_locf",
+    "mbp_locf",
+    "hct_locf",
+    "hr_rate_max",
+    "hb_locf",
+    "total_bilirubin_locf_age",
+    "lactate_locf",
+    "paCO2_locf",
+    "charlson",
+    "sbp_locf",
+    "base_excess_locf",
+    "temp_c_min",
+    "pH_min",
+    "spo2_locf_age",
+    "cl_last",
+    "hco3_locf",
+    "bun_sd48",
+    "cr_slope48",
+    "bun_last48",
+    "norepi_n24",
+    "phos_locf_age",
+    "spo2_locf",
+    "hr_rate_sd48",
+    "cr_delta48",
+    "cr_max",
+    "hr_rate_last",
+    "na_max",
+    "hr_rate_slope48",
+    "lactate_max",
+    "k_max",
+    "k_last",
+    "ag_min",
+    "glu_min",
+    "bun_slope48",
+    "rr_cv",
+    "k_min",
+    "temp_c_max",
+    "cr_ratio_base",
+    "platelets_last",
+    "glu_last",
+    "mbp_locf_age",
+    "cr_delta_since_adm",
+    "total_bilirubin_last",
+    "bun_delta48",
+    "lactate_last",
+    "na_last",
+    "albumin_last",
+    "cl_max",
+    "mg_last",
+    "norepi_on_24h",
+    "na_min",
+    "albumin_min",
+    "temp_c_cv",
+    "inr_locf_age",
+    "wbc_last",
+    "rr_min",
+    "rr_max",
+    "rr_sd",
+    "glu_max",
+    "temp_c_sd",
+    "mg_max",
+    "cl_min",
+    "phos_last",
+    "hct_max",
+    "bun_last",
+    "cr_last",
+    "albumin_max",
+    "platelets_max",
+    "hct_min",
+    "hb_max",
+    "mg_min",
+    "base_excess_locf_age",
+    "po2_min",
+    "paCO2_min",
+    "rdw_last",
+    "platelets_min",
+    "rdw_max",
+    "pH_max",
+    "mg_locf_age",
+    "vaso_n24",
+    "hb_last",
+    "mbp_last48",
+    "ag_last",
+    "bun_min",
+    "hct_last",
+    "sbp_last48",
+    "hb_locf_age",
+    "ag_locf",
+    "cr_min",
+    "paCO2_max",
+    "po2_max",
+    "base_excess_last",
+    "hco3_min",
+    "propofol_n24",
+    "hr_rate_locf",
+    "inr_last",
+    "pH_last",
+    "wbc_min",
+    "dopa_n24",
+    "wbc_max",
+    "temp_c_slope",
+    "bun_max",
+    "lactate_min",
+    "hco3_max",
+    "po2_last",
+    "sbp_locf_age",
+    "total_bilirubin_min",
+    "hb_min",
+    "hts_on",
+    "male",
+    "rdw_min",
+    "cl_slope",
+    "hb_cv",
+    "vent_on_24h",
+    "hb_sd",
+    "inr_min",
+    "temp_c_delta",
+    "total_bilirubin_max",
+    "ag_locf_age",
+    "base_excess_max",
+    "rr_h_last",
+    "paCO2_last",
+    "base_excess_cv",
+    "hr_rate_cv",
+    "spo2_last",
+    "albumin_locf_age",
+    "pH_cv",
+    "po2_sd",
+    "hr_rate_sd",
+    "hco3_last",
+    "ag_cv",
+    "rr_last",
+    "rdw_locf_age",
+    "temp_c_last",
+    "k_sd",
+    "k_cv",
+    "lactate_cv",
+    "hr_rate_delta48",
+    "lactate_locf_age",
+    "inr_max",
+    "dex_n24",
+    "mannitol_on",
+    "po2_locf_age",
+    "rr_slope",
+    "po2_cv",
+    "albumin_cv",
+    "k_slope",
+    "lactate_sd",
+    "na_delta",
+    "osmo_on_24h",
+    "na_slope",
+    "hr_rate_slope",
+    "cl_cv",
+    "na_cv",
+    "glu_sd",
+    "paCO2_cv",
+    "cl_delta",
+    "hb_delta",
+    "bun_locf_age",
+    "hb_slope",
+    "cr_delta",
+    "hct_delta",
+    "platelets_locf_age",
+    "dex_on_24h",
+    "hct_sd",
+    "total_bilirubin_h_last",
+    "hct_cv",
+    "hts_on_24h",
+    "platelets_cv",
+    "hb_h_last",
+    "ag_sd",
+    "mannitol_on_24h",
+    "phos_h_last",
+    "hb_n",
+    "paCO2_sd",
+    "inr_h_last",
+    "mg_h_last",
+    "ag_slope",
+    "bun_sd",
+    "glu_slope",
+    "sbp_last",
+    "paCO2_delta",
+    "base_excess_sd",
+    "cl_locf_age",
+    "rdw_h_last",
+    "rr_n",
+    "spo2_h_last",
+    "mbp_delta48",
+    "na_sd",
+    "mannitol_n24",
+    "ag_h_last",
+    "platelets_slope",
+    "base_excess_delta",
+    "hr_rate_delta",
+    "hct_slope",
+    "cl_h_last",
+    "k_delta",
+    "total_bilirubin_cv",
+    "mg_cv",
+    "platelets_sd",
+    "rr_delta",
+    "cl_sd",
+    "lactate_delta",
+    "hr_rate_n",
+    "platelets_delta",
+    "hr_rate_h_last",
+    "ag_delta",
+    "hco3_locf_age",
+    "rdw_slope",
+    "mbp_last",
+    "platelets_h_last"
+  ],
+  "ranking": [
+    {
+      "rank": 1,
+      "feature": "cl_locf",
+      "mean_gain_share": 0.070048
+    },
+    {
+      "rank": 2,
+      "feature": "cr_locf_delta_base",
+      "mean_gain_share": 0.043821
+    },
+    {
+      "rank": 3,
+      "feature": "total_bilirubin_locf",
+      "mean_gain_share": 0.027375
+    },
+    {
+      "rank": 4,
+      "feature": "age",
+      "mean_gain_share": 0.023624
+    },
+    {
+      "rank": 5,
+      "feature": "albumin_locf",
+      "mean_gain_share": 0.021208
+    },
+    {
+      "rank": 6,
+      "feature": "cr_base",
+      "mean_gain_share": 0.020073
+    },
+    {
+      "rank": 7,
+      "feature": "platelets_locf",
+      "mean_gain_share": 0.019438
+    },
+    {
+      "rank": 8,
+      "feature": "na_locf",
+      "mean_gain_share": 0.019387
+    },
+    {
+      "rank": 9,
+      "feature": "glu_locf",
+      "mean_gain_share": 0.01899
+    },
+    {
+      "rank": 10,
+      "feature": "wbc_locf",
+      "mean_gain_share": 0.018731
+    },
+    {
+      "rank": 11,
+      "feature": "cr_locf_ratio_base",
+      "mean_gain_share": 0.018071
+    },
+    {
+      "rank": 12,
+      "feature": "bun_cr_ratio",
+      "mean_gain_share": 0.017416
+    },
+    {
+      "rank": 13,
+      "feature": "cr_locf",
+      "mean_gain_share": 0.017333
+    },
+    {
+      "rank": 14,
+      "feature": "phos_locf",
+      "mean_gain_share": 0.016061
+    },
+    {
+      "rank": 15,
+      "feature": "mg_locf",
+      "mean_gain_share": 0.01546
+    },
+    {
+      "rank": 16,
+      "feature": "bun_locf",
+      "mean_gain_share": 0.015046
+    },
+    {
+      "rank": 17,
+      "feature": "rdw_locf",
+      "mean_gain_share": 0.014752
+    },
+    {
+      "rank": 18,
+      "feature": "cr_last48",
+      "mean_gain_share": 0.014335
+    },
+    {
+      "rank": 19,
+      "feature": "hr_rate_min",
+      "mean_gain_share": 0.013884
+    },
+    {
+      "rank": 20,
+      "feature": "base_excess_min",
+      "mean_gain_share": 0.012741
+    },
+    {
+      "rank": 21,
+      "feature": "cr_sd48",
+      "mean_gain_share": 0.012255
+    },
+    {
+      "rank": 22,
+      "feature": "k_locf",
+      "mean_gain_share": 0.012131
+    },
+    {
+      "rank": 23,
+      "feature": "ag_max",
+      "mean_gain_share": 0.011329
+    },
+    {
+      "rank": 24,
+      "feature": "po2_locf",
+      "mean_gain_share": 0.011101
+    },
+    {
+      "rank": 25,
+      "feature": "inr_locf",
+      "mean_gain_share": 0.010376
+    },
+    {
+      "rank": 26,
+      "feature": "pH_locf",
+      "mean_gain_share": 0.009968
+    },
+    {
+      "rank": 27,
+      "feature": "mbp_locf",
+      "mean_gain_share": 0.009762
+    },
+    {
+      "rank": 28,
+      "feature": "hct_locf",
+      "mean_gain_share": 0.009706
+    },
+    {
+      "rank": 29,
+      "feature": "hr_rate_max",
+      "mean_gain_share": 0.009039
+    },
+    {
+      "rank": 30,
+      "feature": "hb_locf",
+      "mean_gain_share": 0.00892
+    },
+    {
+      "rank": 31,
+      "feature": "total_bilirubin_locf_age",
+      "mean_gain_share": 0.008888
+    },
+    {
+      "rank": 32,
+      "feature": "lactate_locf",
+      "mean_gain_share": 0.008648
+    },
+    {
+      "rank": 33,
+      "feature": "paCO2_locf",
+      "mean_gain_share": 0.008426
+    },
+    {
+      "rank": 34,
+      "feature": "charlson",
+      "mean_gain_share": 0.008342
+    },
+    {
+      "rank": 35,
+      "feature": "sbp_locf",
+      "mean_gain_share": 0.008284
+    },
+    {
+      "rank": 36,
+      "feature": "base_excess_locf",
+      "mean_gain_share": 0.008175
+    },
+    {
+      "rank": 37,
+      "feature": "temp_c_min",
+      "mean_gain_share": 0.007835
+    },
+    {
+      "rank": 38,
+      "feature": "pH_min",
+      "mean_gain_share": 0.007626
+    },
+    {
+      "rank": 39,
+      "feature": "spo2_locf_age",
+      "mean_gain_share": 0.007137
+    },
+    {
+      "rank": 40,
+      "feature": "cl_last",
+      "mean_gain_share": 0.007016
+    },
+    {
+      "rank": 41,
+      "feature": "hco3_locf",
+      "mean_gain_share": 0.006961
+    },
+    {
+      "rank": 42,
+      "feature": "bun_sd48",
+      "mean_gain_share": 0.006759
+    },
+    {
+      "rank": 43,
+      "feature": "cr_slope48",
+      "mean_gain_share": 0.006749
+    },
+    {
+      "rank": 44,
+      "feature": "bun_last48",
+      "mean_gain_share": 0.006693
+    },
+    {
+      "rank": 45,
+      "feature": "norepi_n24",
+      "mean_gain_share": 0.006445
+    },
+    {
+      "rank": 46,
+      "feature": "phos_locf_age",
+      "mean_gain_share": 0.005931
+    },
+    {
+      "rank": 47,
+      "feature": "spo2_locf",
+      "mean_gain_share": 0.005814
+    },
+    {
+      "rank": 48,
+      "feature": "hr_rate_sd48",
+      "mean_gain_share": 0.005424
+    },
+    {
+      "rank": 49,
+      "feature": "cr_delta48",
+      "mean_gain_share": 0.00532
+    },
+    {
+      "rank": 50,
+      "feature": "cr_max",
+      "mean_gain_share": 0.005307
+    },
+    {
+      "rank": 51,
+      "feature": "hr_rate_last",
+      "mean_gain_share": 0.00514
+    },
+    {
+      "rank": 52,
+      "feature": "na_max",
+      "mean_gain_share": 0.005043
+    },
+    {
+      "rank": 53,
+      "feature": "hr_rate_slope48",
+      "mean_gain_share": 0.004986
+    },
+    {
+      "rank": 54,
+      "feature": "lactate_max",
+      "mean_gain_share": 0.004885
+    },
+    {
+      "rank": 55,
+      "feature": "k_max",
+      "mean_gain_share": 0.004642
+    },
+    {
+      "rank": 56,
+      "feature": "k_last",
+      "mean_gain_share": 0.004609
+    },
+    {
+      "rank": 57,
+      "feature": "ag_min",
+      "mean_gain_share": 0.004568
+    },
+    {
+      "rank": 58,
+      "feature": "glu_min",
+      "mean_gain_share": 0.004427
+    },
+    {
+      "rank": 59,
+      "feature": "bun_slope48",
+      "mean_gain_share": 0.004409
+    },
+    {
+      "rank": 60,
+      "feature": "rr_cv",
+      "mean_gain_share": 0.004393
+    },
+    {
+      "rank": 61,
+      "feature": "k_min",
+      "mean_gain_share": 0.004375
+    },
+    {
+      "rank": 62,
+      "feature": "temp_c_max",
+      "mean_gain_share": 0.004327
+    },
+    {
+      "rank": 63,
+      "feature": "cr_ratio_base",
+      "mean_gain_share": 0.003923
+    },
+    {
+      "rank": 64,
+      "feature": "platelets_last",
+      "mean_gain_share": 0.003863
+    },
+    {
+      "rank": 65,
+      "feature": "glu_last",
+      "mean_gain_share": 0.003823
+    },
+    {
+      "rank": 66,
+      "feature": "mbp_locf_age",
+      "mean_gain_share": 0.003746
+    },
+    {
+      "rank": 67,
+      "feature": "cr_delta_since_adm",
+      "mean_gain_share": 0.003734
+    },
+    {
+      "rank": 68,
+      "feature": "total_bilirubin_last",
+      "mean_gain_share": 0.003579
+    },
+    {
+      "rank": 69,
+      "feature": "bun_delta48",
+      "mean_gain_share": 0.003545
+    },
+    {
+      "rank": 70,
+      "feature": "lactate_last",
+      "mean_gain_share": 0.003521
+    },
+    {
+      "rank": 71,
+      "feature": "na_last",
+      "mean_gain_share": 0.003521
+    },
+    {
+      "rank": 72,
+      "feature": "albumin_last",
+      "mean_gain_share": 0.003512
+    },
+    {
+      "rank": 73,
+      "feature": "cl_max",
+      "mean_gain_share": 0.003434
+    },
+    {
+      "rank": 74,
+      "feature": "mg_last",
+      "mean_gain_share": 0.003362
+    },
+    {
+      "rank": 75,
+      "feature": "norepi_on_24h",
+      "mean_gain_share": 0.003246
+    },
+    {
+      "rank": 76,
+      "feature": "na_min",
+      "mean_gain_share": 0.003234
+    },
+    {
+      "rank": 77,
+      "feature": "albumin_min",
+      "mean_gain_share": 0.003233
+    },
+    {
+      "rank": 78,
+      "feature": "temp_c_cv",
+      "mean_gain_share": 0.003187
+    },
+    {
+      "rank": 79,
+      "feature": "inr_locf_age",
+      "mean_gain_share": 0.003136
+    },
+    {
+      "rank": 80,
+      "feature": "wbc_last",
+      "mean_gain_share": 0.003078
+    },
+    {
+      "rank": 81,
+      "feature": "rr_min",
+      "mean_gain_share": 0.003044
+    },
+    {
+      "rank": 82,
+      "feature": "rr_max",
+      "mean_gain_share": 0.003007
+    },
+    {
+      "rank": 83,
+      "feature": "rr_sd",
+      "mean_gain_share": 0.002968
+    },
+    {
+      "rank": 84,
+      "feature": "glu_max",
+      "mean_gain_share": 0.002884
+    },
+    {
+      "rank": 85,
+      "feature": "temp_c_sd",
+      "mean_gain_share": 0.002882
+    },
+    {
+      "rank": 86,
+      "feature": "mg_max",
+      "mean_gain_share": 0.002836
+    },
+    {
+      "rank": 87,
+      "feature": "cl_min",
+      "mean_gain_share": 0.002814
+    },
+    {
+      "rank": 88,
+      "feature": "phos_last",
+      "mean_gain_share": 0.002806
+    },
+    {
+      "rank": 89,
+      "feature": "hct_max",
+      "mean_gain_share": 0.002775
+    },
+    {
+      "rank": 90,
+      "feature": "bun_last",
+      "mean_gain_share": 0.002733
+    },
+    {
+      "rank": 91,
+      "feature": "cr_last",
+      "mean_gain_share": 0.00273
+    },
+    {
+      "rank": 92,
+      "feature": "albumin_max",
+      "mean_gain_share": 0.002684
+    },
+    {
+      "rank": 93,
+      "feature": "platelets_max",
+      "mean_gain_share": 0.002673
+    },
+    {
+      "rank": 94,
+      "feature": "hct_min",
+      "mean_gain_share": 0.002646
+    },
+    {
+      "rank": 95,
+      "feature": "hb_max",
+      "mean_gain_share": 0.002613
+    },
+    {
+      "rank": 96,
+      "feature": "mg_min",
+      "mean_gain_share": 0.002558
+    },
+    {
+      "rank": 97,
+      "feature": "base_excess_locf_age",
+      "mean_gain_share": 0.002535
+    },
+    {
+      "rank": 98,
+      "feature": "po2_min",
+      "mean_gain_share": 0.002461
+    },
+    {
+      "rank": 99,
+      "feature": "paCO2_min",
+      "mean_gain_share": 0.002403
+    },
+    {
+      "rank": 100,
+      "feature": "rdw_last",
+      "mean_gain_share": 0.002319
+    },
+    {
+      "rank": 101,
+      "feature": "platelets_min",
+      "mean_gain_share": 0.002298
+    },
+    {
+      "rank": 102,
+      "feature": "rdw_max",
+      "mean_gain_share": 0.002284
+    },
+    {
+      "rank": 103,
+      "feature": "pH_max",
+      "mean_gain_share": 0.002267
+    },
+    {
+      "rank": 104,
+      "feature": "mg_locf_age",
+      "mean_gain_share": 0.002266
+    },
+    {
+      "rank": 105,
+      "feature": "vaso_n24",
+      "mean_gain_share": 0.002233
+    },
+    {
+      "rank": 106,
+      "feature": "hb_last",
+      "mean_gain_share": 0.00214
+    },
+    {
+      "rank": 107,
+      "feature": "mbp_last48",
+      "mean_gain_share": 0.002125
+    },
+    {
+      "rank": 108,
+      "feature": "ag_last",
+      "mean_gain_share": 0.002095
+    },
+    {
+      "rank": 109,
+      "feature": "bun_min",
+      "mean_gain_share": 0.002076
+    },
+    {
+      "rank": 110,
+      "feature": "hct_last",
+      "mean_gain_share": 0.002074
+    },
+    {
+      "rank": 111,
+      "feature": "sbp_last48",
+      "mean_gain_share": 0.002061
+    },
+    {
+      "rank": 112,
+      "feature": "hb_locf_age",
+      "mean_gain_share": 0.001963
+    },
+    {
+      "rank": 113,
+      "feature": "ag_locf",
+      "mean_gain_share": 0.001961
+    },
+    {
+      "rank": 114,
+      "feature": "cr_min",
+      "mean_gain_share": 0.001953
+    },
+    {
+      "rank": 115,
+      "feature": "paCO2_max",
+      "mean_gain_share": 0.001936
+    },
+    {
+      "rank": 116,
+      "feature": "po2_max",
+      "mean_gain_share": 0.001899
+    },
+    {
+      "rank": 117,
+      "feature": "base_excess_last",
+      "mean_gain_share": 0.001845
+    },
+    {
+      "rank": 118,
+      "feature": "hco3_min",
+      "mean_gain_share": 0.001844
+    },
+    {
+      "rank": 119,
+      "feature": "propofol_n24",
+      "mean_gain_share": 0.001839
+    },
+    {
+      "rank": 120,
+      "feature": "hr_rate_locf",
+      "mean_gain_share": 0.001828
+    },
+    {
+      "rank": 121,
+      "feature": "inr_last",
+      "mean_gain_share": 0.001815
+    },
+    {
+      "rank": 122,
+      "feature": "pH_last",
+      "mean_gain_share": 0.001787
+    },
+    {
+      "rank": 123,
+      "feature": "wbc_min",
+      "mean_gain_share": 0.001768
+    },
+    {
+      "rank": 124,
+      "feature": "dopa_n24",
+      "mean_gain_share": 0.001736
+    },
+    {
+      "rank": 125,
+      "feature": "wbc_max",
+      "mean_gain_share": 0.00173
+    },
+    {
+      "rank": 126,
+      "feature": "temp_c_slope",
+      "mean_gain_share": 0.001722
+    },
+    {
+      "rank": 127,
+      "feature": "bun_max",
+      "mean_gain_share": 0.001712
+    },
+    {
+      "rank": 128,
+      "feature": "lactate_min",
+      "mean_gain_share": 0.001703
+    },
+    {
+      "rank": 129,
+      "feature": "hco3_max",
+      "mean_gain_share": 0.0016
+    },
+    {
+      "rank": 130,
+      "feature": "po2_last",
+      "mean_gain_share": 0.001568
+    },
+    {
+      "rank": 131,
+      "feature": "sbp_locf_age",
+      "mean_gain_share": 0.001534
+    },
+    {
+      "rank": 132,
+      "feature": "total_bilirubin_min",
+      "mean_gain_share": 0.001517
+    },
+    {
+      "rank": 133,
+      "feature": "hb_min",
+      "mean_gain_share": 0.001488
+    },
+    {
+      "rank": 134,
+      "feature": "hts_on",
+      "mean_gain_share": 0.001463
+    },
+    {
+      "rank": 135,
+      "feature": "male",
+      "mean_gain_share": 0.001429
+    },
+    {
+      "rank": 136,
+      "feature": "rdw_min",
+      "mean_gain_share": 0.001408
+    },
+    {
+      "rank": 137,
+      "feature": "cl_slope",
+      "mean_gain_share": 0.001371
+    },
+    {
+      "rank": 138,
+      "feature": "hb_cv",
+      "mean_gain_share": 0.001281
+    },
+    {
+      "rank": 139,
+      "feature": "vent_on_24h",
+      "mean_gain_share": 0.001271
+    },
+    {
+      "rank": 140,
+      "feature": "hb_sd",
+      "mean_gain_share": 0.00124
+    },
+    {
+      "rank": 141,
+      "feature": "inr_min",
+      "mean_gain_share": 0.001226
+    },
+    {
+      "rank": 142,
+      "feature": "temp_c_delta",
+      "mean_gain_share": 0.001226
+    },
+    {
+      "rank": 143,
+      "feature": "total_bilirubin_max",
+      "mean_gain_share": 0.00122
+    },
+    {
+      "rank": 144,
+      "feature": "ag_locf_age",
+      "mean_gain_share": 0.001212
+    },
+    {
+      "rank": 145,
+      "feature": "base_excess_max",
+      "mean_gain_share": 0.001201
+    },
+    {
+      "rank": 146,
+      "feature": "rr_h_last",
+      "mean_gain_share": 0.001189
+    },
+    {
+      "rank": 147,
+      "feature": "paCO2_last",
+      "mean_gain_share": 0.001188
+    },
+    {
+      "rank": 148,
+      "feature": "base_excess_cv",
+      "mean_gain_share": 0.001181
+    },
+    {
+      "rank": 149,
+      "feature": "hr_rate_cv",
+      "mean_gain_share": 0.001181
+    },
+    {
+      "rank": 150,
+      "feature": "spo2_last",
+      "mean_gain_share": 0.001102
+    },
+    {
+      "rank": 151,
+      "feature": "albumin_locf_age",
+      "mean_gain_share": 0.001098
+    },
+    {
+      "rank": 152,
+      "feature": "pH_cv",
+      "mean_gain_share": 0.001075
+    },
+    {
+      "rank": 153,
+      "feature": "po2_sd",
+      "mean_gain_share": 0.001024
+    },
+    {
+      "rank": 154,
+      "feature": "hr_rate_sd",
+      "mean_gain_share": 0.001023
+    },
+    {
+      "rank": 155,
+      "feature": "hco3_last",
+      "mean_gain_share": 0.001021
+    },
+    {
+      "rank": 156,
+      "feature": "ag_cv",
+      "mean_gain_share": 0.001002
+    },
+    {
+      "rank": 157,
+      "feature": "rr_last",
+      "mean_gain_share": 0.000995
+    },
+    {
+      "rank": 158,
+      "feature": "rdw_locf_age",
+      "mean_gain_share": 0.000994
+    },
+    {
+      "rank": 159,
+      "feature": "temp_c_last",
+      "mean_gain_share": 0.000992
+    },
+    {
+      "rank": 160,
+      "feature": "k_sd",
+      "mean_gain_share": 0.00099
+    },
+    {
+      "rank": 161,
+      "feature": "k_cv",
+      "mean_gain_share": 0.00096
+    },
+    {
+      "rank": 162,
+      "feature": "lactate_cv",
+      "mean_gain_share": 0.000958
+    },
+    {
+      "rank": 163,
+      "feature": "hr_rate_delta48",
+      "mean_gain_share": 0.00093
+    },
+    {
+      "rank": 164,
+      "feature": "lactate_locf_age",
+      "mean_gain_share": 0.000925
+    },
+    {
+      "rank": 165,
+      "feature": "inr_max",
+      "mean_gain_share": 0.000921
+    },
+    {
+      "rank": 166,
+      "feature": "dex_n24",
+      "mean_gain_share": 0.000877
+    },
+    {
+      "rank": 167,
+      "feature": "mannitol_on",
+      "mean_gain_share": 0.000813
+    },
+    {
+      "rank": 168,
+      "feature": "po2_locf_age",
+      "mean_gain_share": 0.000809
+    },
+    {
+      "rank": 169,
+      "feature": "rr_slope",
+      "mean_gain_share": 0.000794
+    },
+    {
+      "rank": 170,
+      "feature": "po2_cv",
+      "mean_gain_share": 0.000793
+    },
+    {
+      "rank": 171,
+      "feature": "albumin_cv",
+      "mean_gain_share": 0.000785
+    },
+    {
+      "rank": 172,
+      "feature": "k_slope",
+      "mean_gain_share": 0.000772
+    },
+    {
+      "rank": 173,
+      "feature": "lactate_sd",
+      "mean_gain_share": 0.000757
+    },
+    {
+      "rank": 174,
+      "feature": "na_delta",
+      "mean_gain_share": 0.000749
+    },
+    {
+      "rank": 175,
+      "feature": "osmo_on_24h",
+      "mean_gain_share": 0.000737
+    },
+    {
+      "rank": 176,
+      "feature": "na_slope",
+      "mean_gain_share": 0.000733
+    },
+    {
+      "rank": 177,
+      "feature": "hr_rate_slope",
+      "mean_gain_share": 0.000712
+    },
+    {
+      "rank": 178,
+      "feature": "cl_cv",
+      "mean_gain_share": 0.000683
+    },
+    {
+      "rank": 179,
+      "feature": "na_cv",
+      "mean_gain_share": 0.000659
+    },
+    {
+      "rank": 180,
+      "feature": "glu_sd",
+      "mean_gain_share": 0.000651
+    },
+    {
+      "rank": 181,
+      "feature": "paCO2_cv",
+      "mean_gain_share": 0.000645
+    },
+    {
+      "rank": 182,
+      "feature": "cl_delta",
+      "mean_gain_share": 0.000616
+    },
+    {
+      "rank": 183,
+      "feature": "hb_delta",
+      "mean_gain_share": 0.000596
+    },
+    {
+      "rank": 184,
+      "feature": "bun_locf_age",
+      "mean_gain_share": 0.000594
+    },
+    {
+      "rank": 185,
+      "feature": "hb_slope",
+      "mean_gain_share": 0.000587
+    },
+    {
+      "rank": 186,
+      "feature": "cr_delta",
+      "mean_gain_share": 0.000575
+    },
+    {
+      "rank": 187,
+      "feature": "hct_delta",
+      "mean_gain_share": 0.000564
+    },
+    {
+      "rank": 188,
+      "feature": "platelets_locf_age",
+      "mean_gain_share": 0.000563
+    },
+    {
+      "rank": 189,
+      "feature": "dex_on_24h",
+      "mean_gain_share": 0.00056
+    },
+    {
+      "rank": 190,
+      "feature": "hct_sd",
+      "mean_gain_share": 0.000512
+    },
+    {
+      "rank": 191,
+      "feature": "total_bilirubin_h_last",
+      "mean_gain_share": 0.000497
+    },
+    {
+      "rank": 192,
+      "feature": "hct_cv",
+      "mean_gain_share": 0.000496
+    },
+    {
+      "rank": 193,
+      "feature": "hts_on_24h",
+      "mean_gain_share": 0.000494
+    },
+    {
+      "rank": 194,
+      "feature": "platelets_cv",
+      "mean_gain_share": 0.000491
+    },
+    {
+      "rank": 195,
+      "feature": "hb_h_last",
+      "mean_gain_share": 0.000491
+    },
+    {
+      "rank": 196,
+      "feature": "ag_sd",
+      "mean_gain_share": 0.000477
+    },
+    {
+      "rank": 197,
+      "feature": "mannitol_on_24h",
+      "mean_gain_share": 0.000466
+    },
+    {
+      "rank": 198,
+      "feature": "phos_h_last",
+      "mean_gain_share": 0.00046
+    },
+    {
+      "rank": 199,
+      "feature": "hb_n",
+      "mean_gain_share": 0.000451
+    },
+    {
+      "rank": 200,
+      "feature": "paCO2_sd",
+      "mean_gain_share": 0.000451
+    },
+    {
+      "rank": 201,
+      "feature": "inr_h_last",
+      "mean_gain_share": 0.000446
+    },
+    {
+      "rank": 202,
+      "feature": "mg_h_last",
+      "mean_gain_share": 0.000436
+    },
+    {
+      "rank": 203,
+      "feature": "ag_slope",
+      "mean_gain_share": 0.000436
+    },
+    {
+      "rank": 204,
+      "feature": "bun_sd",
+      "mean_gain_share": 0.000435
+    },
+    {
+      "rank": 205,
+      "feature": "glu_slope",
+      "mean_gain_share": 0.000416
+    },
+    {
+      "rank": 206,
+      "feature": "sbp_last",
+      "mean_gain_share": 0.000412
+    },
+    {
+      "rank": 207,
+      "feature": "paCO2_delta",
+      "mean_gain_share": 0.000392
+    },
+    {
+      "rank": 208,
+      "feature": "base_excess_sd",
+      "mean_gain_share": 0.000391
+    },
+    {
+      "rank": 209,
+      "feature": "cl_locf_age",
+      "mean_gain_share": 0.000375
+    },
+    {
+      "rank": 210,
+      "feature": "rdw_h_last",
+      "mean_gain_share": 0.000371
+    },
+    {
+      "rank": 211,
+      "feature": "rr_n",
+      "mean_gain_share": 0.00037
+    },
+    {
+      "rank": 212,
+      "feature": "spo2_h_last",
+      "mean_gain_share": 0.000368
+    },
+    {
+      "rank": 213,
+      "feature": "mbp_delta48",
+      "mean_gain_share": 0.000367
+    },
+    {
+      "rank": 214,
+      "feature": "na_sd",
+      "mean_gain_share": 0.000365
+    },
+    {
+      "rank": 215,
+      "feature": "mannitol_n24",
+      "mean_gain_share": 0.00036
+    },
+    {
+      "rank": 216,
+      "feature": "ag_h_last",
+      "mean_gain_share": 0.000355
+    },
+    {
+      "rank": 217,
+      "feature": "platelets_slope",
+      "mean_gain_share": 0.000355
+    },
+    {
+      "rank": 218,
+      "feature": "base_excess_delta",
+      "mean_gain_share": 0.000354
+    },
+    {
+      "rank": 219,
+      "feature": "hr_rate_delta",
+      "mean_gain_share": 0.00033
+    },
+    {
+      "rank": 220,
+      "feature": "hct_slope",
+      "mean_gain_share": 0.000322
+    },
+    {
+      "rank": 221,
+      "feature": "cl_h_last",
+      "mean_gain_share": 0.000308
+    },
+    {
+      "rank": 222,
+      "feature": "k_delta",
+      "mean_gain_share": 0.000306
+    },
+    {
+      "rank": 223,
+      "feature": "total_bilirubin_cv",
+      "mean_gain_share": 0.000306
+    },
+    {
+      "rank": 224,
+      "feature": "mg_cv",
+      "mean_gain_share": 0.000305
+    },
+    {
+      "rank": 225,
+      "feature": "platelets_sd",
+      "mean_gain_share": 0.000304
+    },
+    {
+      "rank": 226,
+      "feature": "rr_delta",
+      "mean_gain_share": 0.000304
+    },
+    {
+      "rank": 227,
+      "feature": "cl_sd",
+      "mean_gain_share": 0.000301
+    },
+    {
+      "rank": 228,
+      "feature": "lactate_delta",
+      "mean_gain_share": 0.000295
+    },
+    {
+      "rank": 229,
+      "feature": "hr_rate_n",
+      "mean_gain_share": 0.000293
+    },
+    {
+      "rank": 230,
+      "feature": "platelets_delta",
+      "mean_gain_share": 0.000292
+    },
+    {
+      "rank": 231,
+      "feature": "hr_rate_h_last",
+      "mean_gain_share": 0.000283
+    },
+    {
+      "rank": 232,
+      "feature": "ag_delta",
+      "mean_gain_share": 0.000278
+    },
+    {
+      "rank": 233,
+      "feature": "hco3_locf_age",
+      "mean_gain_share": 0.000275
+    },
+    {
+      "rank": 234,
+      "feature": "rdw_slope",
+      "mean_gain_share": 0.000269
+    },
+    {
+      "rank": 235,
+      "feature": "mbp_last",
+      "mean_gain_share": 0.000268
+    },
+    {
+      "rank": 236,
+      "feature": "platelets_h_last",
+      "mean_gain_share": 0.000264
+    }
+  ]
+}

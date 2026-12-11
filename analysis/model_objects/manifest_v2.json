@@ -1,0 +1,8 @@
+{
+  "protocol": "Paper 1.0 Route B v2 Frozen Transnational ABI-AKI Rolling Models",
+  "date": "2026-12-11",
+  "seed": 42,
+  "n_selected_features": 236,
+  "frozen_models_v2_sha256": "7c56762a0e8e70421975d18ce0a6c478ec03bf6ce23afccee4f7f00372cebda9",
+  "funding": "The authors received no specific funding for this work."
+}
