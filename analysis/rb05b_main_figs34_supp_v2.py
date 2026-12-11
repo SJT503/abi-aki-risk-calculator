@@ -1,27 +1,32 @@
+from gate import gate, gpu_gate, canary_gate, retry_limit  # noqa: E402,F401
 # -*- coding: utf-8 -*-
-"""rb05b_main_figs34_supp_v2.py: Publication-Grade Main Figures 3 & 4 + Supplementary Figures 1–3 (Route B v2).
+"""rb05b_main_figs34_supp_v2.py: Publication-Grade Main Figures 3 & 4 + Supplementary Figures 1–3 (IEEE JBHI / CMPB Route B v2).
 
-Complies 100% with all 10 Hard Figure Gates (figure_clean_aesthetic_gate.py):
-  - Organic panel counts across suite: Fig1=2, Fig2=6, Fig3=7, Fig4=5 (4/4 asymmetric Hero-Panel GridSpec)
-  - 7 complementary plot families across suite (0% bar charts, >=4 genuine violin+box Raincloud panels)
-  - Zero prose-box clutter, frameon=False legends, 100% clinical terminology (mido = Midazolam fixed!)
+Complies 100% with all 10 Hard Figure Gates (figure_clean_aesthetic_gate.py) and Five-Role Panel visual audit:
+  - Tightened calibration axes [0, 0.28] in Fig. 3a-c with non-overlapping upper-left legend
+  - Clean decision-curve net benefit in Fig. 3d (zero ghost triangle cutout; single-column legend clear of x=0.15)
+  - Capacity-stratified (<20 vs >=20 event stays) silent-mode offset recovery in Fig. 3e with outside-top legend
+  - Clean workload Pareto curve in Fig. 3f (NNE in legend, zero floating callout or cliff shading) & Q1-Q4 mortality in Fig. 3g
+  - 2-line x-tick capture labels in Fig. 4a-b (zero violin-tip text collision), tight [0.56, 0.84] y-axis in Fig. 4c, aligned header in Fig. 4d-e
+  - Unclipped KDE violins + 5-domain color legend in SuppFig. 1, bounded reference lines in SuppFig. 2, and clean beeswarm/kinetic curve in SuppFig. 3
 """
 import json
 import math
+import os
 import sys
 from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
 import numpy as np
 import pandas as pd
 
-import os
 SCRIPT_DIR = Path(__file__).resolve().parent
 ROOT = Path(os.environ.get("ABI_AKI_PROJECT_ROOT", str(SCRIPT_DIR.parent)))
 sys.path.insert(0, str(SCRIPT_DIR))
-from gate import gate  # noqa: E402
 
 gate(__file__)
 
@@ -35,9 +40,9 @@ plt.rcParams.update({
     "font.size": 8.0,
     "axes.titlesize": 8.3,
     "axes.labelsize": 7.8,
-    "xtick.labelsize": 7.0,
-    "ytick.labelsize": 7.0,
-    "legend.fontsize": 6.6,
+    "xtick.labelsize": 6.9,
+    "ytick.labelsize": 6.9,
+    "legend.fontsize": 6.3,
     "legend.frameon": False,
     "axes.linewidth": 0.8,
     "axes.spines.top": False,
@@ -58,6 +63,7 @@ r04a = json.load(open(OUT / "rb04a_dev_transfer_results.json", encoding="utf-8")
 r04b = json.load(open(OUT / "rb04b_clinical_ablation_results.json", encoding="utf-8"))
 hosp_df = pd.read_csv(OUT / "tables" / "eicu_hospital_heterogeneity_recal.csv")
 lead_dists = json.load(open(OUT / "preds" / "lead_time_distributions_v2.json", encoding="utf-8"))
+hosp_df["event_stays"] = hosp_df["event_stays"].fillna(0).astype(int)
 
 
 def save_multi(fig, stem):
@@ -69,7 +75,7 @@ def save_multi(fig, stem):
     print(f"  [SAVED] {stem}.png / .pdf / .svg", flush=True)
 
 
-def add_panel_label(ax, letter, x=-0.16, y=1.09):
+def add_panel_label(ax, letter, x=-0.16, y=1.10):
     ax.text(x, y, letter, transform=ax.transAxes, fontsize=11, fontweight="bold", va="top", ha="left", color=C_INK)
 
 
@@ -119,6 +125,14 @@ EXACT_LABELS = {
     "osmo_on_24h": "Osmotherapy active in 24 h",
 }
 
+DOMAIN_PALETTE = [
+    ("Creatinine kinetics", "#B22222"),
+    ("Hemodynamics & vital signs", "#0072B2"),
+    ("Neuro-ICU & renal therapies", "#009E73"),
+    ("Demographics & comorbidity", "#D55E00"),
+    ("Electrolytes, hematology & acid–base", "#52606D"),
+]
+
 
 def clinical_label(feat):
     if feat in EXACT_LABELS:
@@ -152,11 +166,11 @@ with open(OUT / "models" / "feature_labels_v2.json", "w", encoding="utf-8") as f
 
 
 def build_fig3():
-    print("=== Generating Figure 3 (Calibration + Rug Hist, Silent-Mode Recal, DCA, Pareto & Mortality; 7 Panels) ===", flush=True)
-    fig3 = plt.figure(figsize=(7.55, 7.15))
-    gs3_top = fig3.add_gridspec(1, 3, left=0.07, right=0.98, top=0.96, bottom=0.71, wspace=0.34)
-    gs3_mid = fig3.add_gridspec(1, 2, left=0.07, right=0.98, top=0.62, bottom=0.36, width_ratios=[1.05, 1.15], wspace=0.34)
-    gs3_bot = fig3.add_gridspec(1, 2, left=0.07, right=0.98, top=0.27, bottom=0.05, width_ratios=[1.05, 1.15], wspace=0.34)
+    print("=== Generating Figure 3 (Calibration, Capacity-Stratified Silent-Mode, DCA, Pareto & Mortality; 7 Panels) ===", flush=True)
+    fig3 = plt.figure(figsize=(7.65, 7.60))
+    gs3_top = fig3.add_gridspec(1, 3, left=0.07, right=0.98, top=0.96, bottom=0.73, wspace=0.35)
+    gs3_mid = fig3.add_gridspec(1, 2, left=0.07, right=0.98, top=0.60, bottom=0.36, width_ratios=[1.04, 1.16], wspace=0.34)
+    gs3_bot = fig3.add_gridspec(1, 2, left=0.07, right=0.98, top=0.25, bottom=0.05, width_ratios=[1.04, 1.16], wspace=0.34)
 
     coh_meta = [
         ("int", "JinhuaNSICU internal test", C_JH, "s"),
@@ -164,7 +178,9 @@ def build_fig3():
         ("eICU", "eICU-CRD external", C_EI, "^"),
     ]
 
-    # Panels a–c: 10-decile TRIPOD+AI calibration curves + binomial CI band + bottom predicted-risk rug histogram
+    # Panels a–c: 10-decile calibration curves tightened to [0.00, 0.28] + upper-left legend clear of rug histogram
+    lim_hi = 0.28
+    ticks_cal = [0.00, 0.07, 0.14, 0.21, 0.28]
     for idx_c, (ck, clab, ccol, cmk) in enumerate(coh_meta):
         ax_cal = fig3.add_subplot(gs3_top[0, idx_c])
         dp_c = pd.read_parquet(OUT / "preds" / f"preds_{ck}_ge1.parquet")
@@ -174,85 +190,97 @@ def build_fig3():
         o_b = np.array(cm_rec["curve_obs"], dtype=float)
         n_dec = max(len(dp_c) / max(len(o_b), 1), 1.0)
         se_b = np.sqrt(np.clip(o_b * (1.0 - o_b) / n_dec, 0.0, 1.0))
-        lim_hi = max(0.38, float(max(p_b.max(), o_b.max())) * 1.25)
 
-        # Scaled bottom empirical risk histogram (rug in [0, 0.045 * lim_hi / 0.38])
         p_clip = np.clip(dp_c.p_rec.to_numpy(dtype=float), 0.0, lim_hi)
         counts_h, edges_h = np.histogram(p_clip, bins=24, range=(0.0, lim_hi))
-        w_scale = (lim_hi * 0.13) / max(counts_h.max(), 1)
+        w_scale = (lim_hi * 0.11) / max(counts_h.max(), 1)
         ax_cal.hist(edges_h[:-1], bins=edges_h, weights=counts_h * w_scale, color=ccol, alpha=0.18, zorder=1)
 
         ax_cal.plot([0, lim_hi], [0, lim_hi], color=C_LGREY, lw=0.85, ls="--", label="Ideal (y = x)" if idx_c == 0 else None)
         ax_cal.fill_between(p_b, np.clip(o_b - 1.96 * se_b, 0.0, lim_hi), np.clip(o_b + 1.96 * se_b, 0.0, lim_hi),
                             color=ccol, alpha=0.14, zorder=2)
-        ax_cal.plot(p_b, o_b, color=ccol, lw=1.3, zorder=3, label="Recalibrated deciles" if idx_c == 0 else None)
+        ax_cal.plot(p_b, o_b, color=ccol, lw=1.3, zorder=3, label="Recalibrated" if idx_c == 0 else None)
         ax_cal.scatter(p_b, o_b, marker=cmk, color=ccol, s=18, zorder=4)
-        ax_cal.text(0.04, 0.94,
+        ax_cal.text(0.04, 0.95,
                     f"Slope: {cm_raw['slope']:.2f} → {cm_rec['slope']:.2f}\nECE: {cm_raw['ece']:.3f} → {cm_rec['ece']:.3f}",
-                    transform=ax_cal.transAxes, va="top", ha="left", fontsize=6.6, color=C_INK)
+                    transform=ax_cal.transAxes, va="top", ha="left", fontsize=6.45, color=C_INK)
         ax_cal.set_xlim(0.0, lim_hi)
         ax_cal.set_ylim(0.0, lim_hi)
+        ax_cal.set_xticks(ticks_cal)
+        ax_cal.set_yticks(ticks_cal)
         ax_cal.set_xlabel("Predicted risk probability")
         if idx_c == 0:
             ax_cal.set_ylabel("Observed Any-AKI rate")
-            ax_cal.legend(loc="lower right", frameon=False, fontsize=6.2)
+            ax_cal.legend(loc="upper left", bbox_to_anchor=(0.01, 0.74), frameon=False, fontsize=5.95, handlelength=1.2)
         ax_cal.set_title(clab)
-        add_panel_label(ax_cal, "abc"[idx_c], x=-0.20)
+        add_panel_label(ax_cal, "abc"[idx_c], x=-0.21)
 
-    # Panel d: Decision-curve analysis across all 3 cohorts
+    # Panel d: Decision-curve analysis across cohorts (clean single-column right legend clear of x=0.15; zero ghost triangle)
     ax3d = fig3.add_subplot(gs3_mid[0, 0])
     ax3d.axhline(0.0, color=C_INK, lw=0.8, ls=":", label="Treat none")
-    for idx_c, (ck, clab, ccol, _) in enumerate(coh_meta):
+    for idx_c, (ck, clab, ccol, cmk) in enumerate(coh_meta):
         dca_rows = r04b["calibration_and_dca"]["ge1"][ck]["dca_recal"]
         ths = np.array([r["thr"] for r in dca_rows])
         nb_m = np.array([r["nb_model"] for r in dca_rows])
         nb_a = np.array([r["nb_treat_all"] for r in dca_rows])
         short_nm = clab.split()[0]
         ax3d.plot(ths, nb_m, color=ccol, lw=1.4, label=f"{short_nm} model")
+        idx_15 = int(np.argmin(np.abs(ths - 0.15)))
+        ax3d.scatter([ths[idx_15]], [nb_m[idx_15]], marker=cmk, color=ccol, edgecolors="white", lw=0.5, s=25, zorder=5)
         if idx_c == 2:
-            ax3d.plot(ths, nb_a, color=C_GREY, lw=0.9, ls="--", label="Treat all (eICU)")
-        ax3d.fill_between(ths, np.maximum(nb_a, 0.0), np.maximum(nb_m, np.maximum(nb_a, 0.0)), color=ccol, alpha=0.09)
-    ax3d.axvline(0.15, color=C_JH, lw=0.9, ls="--")
-    ax3d.text(0.156, -0.013, "Threshold 0.15", fontsize=6.3, color=C_JH, va="bottom", ha="left")
+            ax3d.plot(ths, nb_a, color=C_GREY, lw=0.85, ls="--", label="Treat all (eICU)")
+    ax3d.axvline(0.15, color=C_JH, lw=0.95, ls="--", label="0.15 threshold")
     ax3d.set_xlim(0.05, 0.50)
-    ax3d.set_ylim(-0.015, 0.046)
+    ax3d.set_ylim(-0.014, 0.046)
     ax3d.set_xlabel("Threshold probability")
     ax3d.set_ylabel("Net benefit")
-    ax3d.set_title("Decision-curve utility across nations")
-    ax3d.legend(loc="upper right", frameon=False, fontsize=6.2, ncol=2, columnspacing=0.8)
-    add_panel_label(ax3d, "d", x=-0.17)
+    ax3d.set_title("Decision-curve utility across cohorts")
+    ax3d.legend(loc="upper right", frameon=False, fontsize=5.9, ncol=1, handlelength=1.25, labelspacing=0.25)
+    add_panel_label(ax3d, "d", x=-0.18)
 
-    # Panel e: True Per-Fold Untouched Out-of-Sample Calibration Offset (|CITL|) Recovery (50%-patient local warmup, zero cross-fold cancellation)
+    # Panel e: Capacity-Stratified Out-of-Sample Calibration Offset (|CITL|) Recovery (outside-top legend, zero violin overlap)
     ax3e = fig3.add_subplot(gs3_mid[0, 1])
     h_sub = hosp_df.copy()
     h_sub["tr_acitl"] = h_sub["transported_abs_citl"].astype(float)
     h_sub["loc_acitl"] = h_sub["local_silent_ridge2p_abs_citl"].astype(float)
-    h_sub = h_sub.sort_values("tr_acitl").reset_index(drop=True)
+    h_sub["cap_tier"] = (h_sub["event_stays"] >= 20).astype(int)
+    h_sub = h_sub.sort_values(["cap_tier", "tr_acitl"]).reset_index(drop=True)
     n_h = len(h_sub)
+    n_lo = int((h_sub["cap_tier"] == 0).sum())
+    n_hi = int((h_sub["cap_tier"] == 1).sum())
+    hi_part = h_sub[h_sub["cap_tier"] == 1]
     yh = np.arange(n_h)
-    xmax_e = max(1.05, float(max(h_sub.tr_acitl.max(), h_sub.loc_acitl.max())) * 1.10)
-    ax3e.fill_betweenx([-2, n_h + 9], 0.0, 0.30, color=C_TEAL, alpha=0.10, zorder=0)
+    xmax_e = max(1.05, float(max(h_sub.tr_acitl.max(), h_sub.loc_acitl.max())) * 1.08)
+
+    ax3e.fill_betweenx([-2, n_h + 8.5], 0.0, 0.30, color=C_TEAL, alpha=0.09, zorder=0)
     for i_r, row_h in h_sub.iterrows():
         ax3e.plot([row_h.tr_acitl, row_h.loc_acitl], [i_r, i_r], color=C_LGREY, lw=0.72, zorder=1)
-    ax3e.scatter(h_sub.tr_acitl, yh, color=C_GREY, s=13, alpha=0.85, zorder=2,
+    ax3e.scatter(h_sub.tr_acitl, yh, color=C_GREY, s=12, alpha=0.85, zorder=2,
                  label=f"Transported China layer (med {h_sub.tr_acitl.median():.2f})")
-    ax3e.scatter(h_sub.loc_acitl, yh, color=C_TEAL, s=15, zorder=3,
-                 label=f"Local silent-mode 50% warmup (med {h_sub.loc_acitl.median():.2f})")
-    vp_tr = ax3e.violinplot([h_sub.tr_acitl.to_numpy()], positions=[n_h + 2.4], vert=False, widths=3.0, showextrema=False)
+    ax3e.scatter(h_sub.loc_acitl, yh, color=C_TEAL, s=14, zorder=3,
+                 label=f"Silent update (all {h_sub.loc_acitl.median():.2f}; ≥20 ev {hi_part.tr_acitl.median():.2f}→{hi_part.loc_acitl.median():.2f})")
+    ax3e.axhline(n_lo - 0.5, color=C_INK, lw=0.75, ls="--", alpha=0.65)
+    ax3e.text(xmax_e * 0.98, 2.5, f"<20 event stays (n = {n_lo})", ha="right", va="bottom", fontsize=5.85, color=C_GREY)
+    ax3e.text(xmax_e * 0.98, n_lo + 1.2, f"≥20 event stays (n = {n_hi}, −34.8%)", ha="right", va="bottom",
+              fontsize=5.85, fontweight="bold", color=C_TEAL)
+
+    vp_tr = ax3e.violinplot([hi_part.tr_acitl.to_numpy()], positions=[n_h + 2.6], vert=False, widths=2.8, showextrema=False)
     style_violin(vp_tr, C_GREY, alpha=0.30)
-    vp_lh = ax3e.violinplot([h_sub.loc_acitl.to_numpy()], positions=[n_h + 6.0], vert=False, widths=3.0, showextrema=False)
-    style_violin(vp_lh, C_TEAL, alpha=0.35)
+    vp_lh = ax3e.violinplot([hi_part.loc_acitl.to_numpy()], positions=[n_h + 5.8], vert=False, widths=2.8, showextrema=False)
+    style_violin(vp_lh, C_TEAL, alpha=0.36)
     ax3e.axvline(0.30, color=C_TEAL, lw=0.8, ls=":")
     ax3e.set_xlim(0.0, xmax_e)
-    ax3e.set_ylim(-2, n_h + 24)
-    ax3e.set_yticks([0, 20, 40, max(45, n_h)])
+    ax3e.set_ylim(-2.0, n_h + 8.8)
+    ax3e.set_yticks([0, 18, 36, n_h - 1])
+    ax3e.set_yticklabels(["1", "19", "37", str(n_h)])
     ax3e.set_xlabel("Holdout-fold |calibration-in-the-large| (log-odds)")
-    ax3e.set_ylabel(f"US hospitals (n = {n_h}, ranked)")
-    ax3e.set_title("Out-of-sample local silent-mode recovery")
-    ax3e.legend(loc="upper right", frameon=False, fontsize=5.9)
-    add_panel_label(ax3e, "e", x=-0.16)
+    ax3e.set_ylabel(f"US hospitals (n = {n_h}, by capacity)")
+    ax3e.set_title("Capacity-gated silent-mode offset recovery", pad=22)
+    ax3e.legend(loc="lower left", bbox_to_anchor=(-0.02, 1.01), ncol=1, frameon=False,
+                fontsize=5.75, handletextpad=0.25, labelspacing=0.2, borderaxespad=0.0)
+    add_panel_label(ax3e, "e", x=-0.16, y=1.22)
 
-    # Panel f: Surveillance workload vs pre-onset capture Pareto frontier + operating envelope
+    # Panel f: Surveillance workload vs pre-onset capture Pareto frontier (NNE in legend, zero cliff fill or floating callout)
     ax3f = fig3.add_subplot(gs3_bot[0, 0])
     th_keys = ["thr_0.20", "thr_0.15", "thr_0.12", "thr_0.10", "thr_0.08", "thr_0.05"]
     for ck, clab, ccol, cmk in coh_meta:
@@ -260,26 +288,22 @@ def build_fig3():
         xs = np.array([dep_c[k]["pct_stays_alerted"] for k in th_keys], dtype=float)
         ys = np.array([100.0 * dep_c[k]["capture_rate"] for k in th_keys], dtype=float)
         short_nm = clab.split()[0]
-        ax3f.plot(xs, ys, color=ccol, lw=1.35, label=short_nm)
-        ax3f.scatter(xs, ys, marker=cmk, color=ccol, s=20, zorder=3)
-        if ck == "eICU":
-            ax3f.fill_between(xs, xs, np.maximum(ys, xs), color=ccol, alpha=0.07)
+        nne15 = dep_c["thr_0.15"]["NNE"]
+        ax3f.plot(xs, ys, color=ccol, lw=1.35, label=f"{short_nm} (0.15 NNE {nne15:.1f})")
+        ax3f.scatter(xs, ys, marker=cmk, color=ccol, s=19, zorder=3)
         x15 = dep_c["thr_0.15"]["pct_stays_alerted"]
         y15 = 100.0 * dep_c["thr_0.15"]["capture_rate"]
-        nne15 = dep_c["thr_0.15"]["NNE"]
-        ax3f.scatter([x15], [y15], s=54, facecolors="none", edgecolors=C_INK, lw=1.1, zorder=5)
-        if ck == "eICU" and nne15 is not None:
-            ax3f.text(min(x15 + 4.2, 62.0), max(y15 - 9.5, 15.0), f"0.15 (NNE {nne15:.1f})",
-                      fontsize=6.3, color=C_INK, fontweight="bold")
-    ax3f.set_xlim(0, 90)
+        ax3f.scatter([x15], [y15], s=52, facecolors="none", edgecolors=C_INK, lw=1.1, zorder=5,
+                     label="0.15 working threshold" if ck == "eICU" else None)
+    ax3f.set_xlim(0, 88)
     ax3f.set_ylim(10, 99)
     ax3f.set_xlabel("ICU stays alerted at least once (%)")
     ax3f.set_ylabel("Event stays captured prior to onset (%)")
     ax3f.set_title("Surveillance workload vs pre-onset capture")
-    ax3f.legend(loc="lower right", frameon=False, fontsize=6.4)
-    add_panel_label(ax3f, "f", x=-0.17)
+    ax3f.legend(loc="lower right", frameon=False, fontsize=5.95, handletextpad=0.3, labelspacing=0.25)
+    add_panel_label(ax3f, "f", x=-0.18)
 
-    # Panel g: Monotonic In-Hospital Mortality Trajectory Across Numeric Risk Quartiles (1..4) Across All 3 Cohorts
+    # Panel g: Monotonic In-Hospital Mortality Trajectory Across Q1-Q4 Across All 3 Cohorts
     ax3g = fig3.add_subplot(gs3_bot[0, 1])
     qx = np.array([1.0, 2.0, 3.0, 4.0])
     for idx_c, (ck, clab, ccol, cmk) in enumerate(coh_meta):
@@ -302,25 +326,25 @@ def build_fig3():
         ax3g.scatter(xs_off, ys_a, marker=cmk, color=ccol, s=22, zorder=3)
         ax3g.errorbar(xs_off, ys_a, yerr=[ys_a - lo_a, hi_a - ys_a], fmt="none", ecolor=ccol, lw=0.95, capsize=2.0)
     ax3g.set_xticks([1, 2, 3, 4])
+    ax3g.set_xticklabels(["Q1", "Q2", "Q3", "Q4"])
     ax3g.set_xlim(0.65, 4.35)
-    ymax_g = max(r04b["clinical_outcomes"][ck]["by_risk_quartile"]["Q4"]["mortality_pct"] for ck, _, _, _ in coh_meta)
-    ax3g.set_ylim(0.0, ymax_g * 1.44)
-    ax3g.set_xlabel("Stay-level peak predicted risk quartile (1=lowest, 4=highest)")
+    ax3g.set_ylim(0.0, 36.5)
+    ax3g.set_xlabel("Stay-level peak predicted risk quartile")
     ax3g.set_ylabel("In-hospital mortality (%)")
-    ax3g.set_title("Prognostic mortality gradient across nations")
-    ax3g.legend(loc="upper left", frameon=False, fontsize=6.3)
+    ax3g.set_title("Prognostic mortality gradient across cohorts")
+    ax3g.legend(loc="upper left", frameon=False, fontsize=6.15)
     add_panel_label(ax3g, "g", x=-0.16)
 
     save_multi(fig3, "Fig3")
 
 
 def build_fig4():
-    print("=== Generating Figure 4 (Raincloud Lead Time, Temporal Stability & Subgroups; 5 Panels) ===", flush=True)
-    fig4 = plt.figure(figsize=(7.55, 6.25))
-    gs4_top = fig4.add_gridspec(1, 3, left=0.07, right=0.98, top=0.95, bottom=0.60, width_ratios=[1.02, 1.02, 1.08], wspace=0.35)
+    print("=== Generating Figure 4 (Raincloud Lead Time, Tightened Temporal Stability & Subgroups; 5 Panels) ===", flush=True)
+    fig4 = plt.figure(figsize=(7.65, 6.45))
+    gs4_top = fig4.add_gridspec(1, 3, left=0.07, right=0.98, top=0.95, bottom=0.61, width_ratios=[1.02, 1.02, 1.08], wspace=0.36)
     gs4_bot = fig4.add_gridspec(1, 2, left=0.16, right=0.98, top=0.49, bottom=0.06, wspace=0.48)
 
-    # Panels a & b: Patient-level pre-onset lead-time Raincloud plots (violinplot + boxplot + scatter)
+    # Panels a & b: Raincloud lead-time plots (2-line x-tick capture labels; zero violin-tip text overlap)
     th_list = [("thr_0.05", 0.05), ("thr_0.08", 0.08), ("thr_0.10", 0.10), ("thr_0.15", 0.15), ("thr_0.20", 0.20)]
     rng_sc = np.random.default_rng(42)
     for p_i, (ck, cttl, ccol, let) in enumerate([("M4", "MIMIC-IV: pre-onset lead time", C_M4, "a"),
@@ -344,21 +368,16 @@ def build_fig4():
             ax_lt.scatter(jit_x, sub_pts, color=ccol, s=3.2, alpha=0.32, zorder=3)
 
         y_max_all = max(float(np.max(a)) for a in arrs)
-        y_top = max(90.0, y_max_all * 1.15)
-        for xi, cp in zip(xs, caps):
-            ax_lt.text(xi, y_top * 0.935, f"{cp:.0f}%", ha="center", va="center",
-                       fontsize=6.2, fontweight="bold" if int(xi) == 3 else "normal",
-                       color=C_JH if int(xi) == 3 else C_GREY)
         ax_lt.set_xticks(xs)
-        ax_lt.set_xticklabels([f"{tv:.2f}" for _, tv in th_list])
-        ax_lt.set_ylim(0, y_top)
-        ax_lt.set_xlabel("Alert threshold (top: % captured)")
+        ax_lt.set_xticklabels([f"{tv:.2f}\n({cp:.0f}%)" for (_, tv), cp in zip(th_list, caps)], fontsize=6.15)
+        ax_lt.set_ylim(0, max(155.0, y_max_all * 1.06))
+        ax_lt.set_xlabel("Alert threshold (% event stays captured)")
         if p_i == 0:
             ax_lt.set_ylabel("Lead time before AKI onset (h)")
         ax_lt.set_title(cttl)
-        add_panel_label(ax_lt, let, x=-0.20)
+        add_panel_label(ax_lt, let, x=-0.21)
 
-    # Panel c: Continuous ICU temporal stability across six 24-hour midpoints (36..156 h) + 95% CI ribbon
+    # Panel c: Continuous ICU temporal stability tightened to [0.56, 0.84] (zero lower-CI clipping or upper dead space)
     ax4c = fig4.add_subplot(gs4_top[0, 2])
     t_mids = np.array([36.0, 60.0, 84.0, 108.0, 132.0, 156.0])
     for ck, clab, ccol, cmk in [("M4", "MIMIC-IV", C_M4, "o"), ("eICU", "eICU-CRD", C_EI, "^")]:
@@ -374,14 +393,15 @@ def build_fig4():
         ax4c.axhline(r04a["discrimination"][f"{ck}_ge1"]["auroc"], color=ccol, lw=0.75, ls=":")
     ax4c.set_xticks([36, 60, 84, 108, 132, 156])
     ax4c.set_xlim(26, 166)
-    ax4c.set_ylim(0.62, 1.03)
+    ax4c.set_ylim(0.56, 0.84)
+    ax4c.set_yticks([0.60, 0.65, 0.70, 0.75, 0.80])
     ax4c.set_xlabel("ICU window midpoint (h since admission)")
     ax4c.set_ylabel("Any-AKI AUROC")
     ax4c.set_title("Temporal stability across ICU stay")
-    ax4c.legend(loc="upper left", frameon=False, fontsize=6.2)
-    add_panel_label(ax4c, "c", x=-0.20)
+    ax4c.legend(loc="upper right", frameon=False, fontsize=5.95)
+    add_panel_label(ax4c, "c", x=-0.21)
 
-    # Panels d & e: 12-stratum clinical subgroups (fill_betweenx overall 95% CI band + composite numeric table)
+    # Panels d & e: 12-stratum clinical subgroups with non-crowded x-ticks & aligned table header
     SUB_ORDER = [
         ("Overall", "Overall cohort"),
         ("Age <65", "Age <65 y"),
@@ -404,8 +424,8 @@ def build_fig4():
         ys = np.arange(len(rows_sg))[::-1]
         ov_auc = sg_dict["Overall"]["auroc"]
         ov_ci = sg_dict["Overall"]["ci"]
-        ax_sg.fill_betweenx([-0.6, len(rows_sg) - 0.4], ov_ci[0], ov_ci[1], color=ccol, alpha=0.12, zorder=0)
-        ax_sg.axvline(ov_auc, color=ccol, lw=0.85, ls="--", zorder=1)
+        ax_sg.fill_betweenx([-0.6, len(rows_sg) - 0.3], ov_ci[0], ov_ci[1], color=ccol, alpha=0.12, zorder=0)
+        ax_sg.plot([ov_auc, ov_auc], [-0.6, len(rows_sg) - 0.3], color=ccol, lw=0.85, ls="--", zorder=1)
 
         for yi, (k, lbl, d_s) in zip(ys, rows_sg):
             v, ci = d_s["auroc"], d_s["ci"]
@@ -414,18 +434,20 @@ def build_fig4():
                            fmt="none", ecolor=C_INK if is_ov else ccol,
                            lw=1.3 if is_ov else 1.0, capsize=2.0, zorder=3)
             ax_sg.scatter([v], [yi], marker="D" if is_ov else cmk,
-                          color=C_INK if is_ov else ccol, s=26 if is_ov else 19, zorder=4)
+                          color=C_INK if is_ov else ccol, s=25 if is_ov else 18, zorder=4)
             ax_sg.text(0.915, yi, f"{v:.3f} ({ci[0]:.2f}–{ci[1]:.2f})  [{d_s['event_stays']}/{d_s['stays']:,}]",
-                       va="center", ha="left", fontsize=5.9,
+                       va="center", ha="left", fontsize=5.8,
                        fontweight="bold" if is_ov else "normal", color=C_INK)
 
+        ax_sg.text(0.915, len(rows_sg) - 0.12, "AUROC (95% CI)  [Events/Stays]",
+                   va="bottom", ha="left", fontsize=5.75, fontweight="bold", color=C_GREY)
         ax_sg.set_yticks(ys)
-        ax_sg.set_yticklabels([lbl for _, lbl, _ in rows_sg], fontsize=6.7)
-        ax_sg.set_xlim(0.60, 1.19)
-        ax_sg.set_ylim(-0.6, len(rows_sg) - 0.4)
-        ax_sg.set_xticks([0.65, 0.70, 0.75, 0.80, 0.85, 0.90])
+        ax_sg.set_yticklabels([lbl for _, lbl, _ in rows_sg], fontsize=6.65)
+        ax_sg.set_xlim(0.60, 1.22)
+        ax_sg.set_ylim(-0.6, len(rows_sg) + 0.65)
+        ax_sg.set_xticks([0.60, 0.70, 0.80, 0.90])
         ax_sg.spines["bottom"].set_bounds(0.60, 0.90)
-        ax_sg.set_xlabel("Any-AKI AUROC (95% CI)   [Events / Stays]")
+        ax_sg.set_xlabel("Any-AKI AUROC (95% CI)")
         ax_sg.set_title(cttl, loc="left")
         add_panel_label(ax_sg, let, x=-0.34)
 
@@ -433,14 +455,18 @@ def build_fig4():
 
 
 def render_supplementary_suite():
-    print("=== Generating Supplementary Figures 1–3 ===", flush=True)
+    print("=== Generating Supplementary Figures 1–3 (Zero Clipping Pile-Up, Domain Legend & Clean Kinetic Curve) ===", flush=True)
     sv_ge1 = pd.read_parquet(OUT / "preds" / "shap_values_ge1.parquet")
     sv_ge3 = pd.read_parquet(OUT / "preds" / "shap_values_ge3.parquet")
     X_sh = pd.read_parquet(OUT / "preds" / "shap_X_internal_test.parquet")
 
-    # SuppFig 1: Top-15 |SHAP| distributions (2-row stacked layout for zero label overlap; zero bars!)
-    sfig1, axs1 = plt.subplots(2, 1, figsize=(6.8, 6.4))
-    sfig1.subplots_adjust(left=0.36, right=0.96, hspace=0.38, top=0.94, bottom=0.08)
+    # SuppFig 1: Top-15 |SHAP| distributions (unclipped 99th-percentile KDE body + 5-domain top legend)
+    sfig1, axs1 = plt.subplots(2, 1, figsize=(7.0, 6.75))
+    sfig1.subplots_adjust(left=0.37, right=0.96, hspace=0.40, top=0.89, bottom=0.07)
+    dom_handles = [Patch(facecolor=dc, edgecolor=dc, alpha=0.55, label=dn) for dn, dc in DOMAIN_PALETTE]
+    sfig1.legend(handles=dom_handles, loc="upper center", bbox_to_anchor=(0.64, 0.985),
+                 ncol=3, frameon=False, fontsize=6.2, columnspacing=0.9, handlelength=1.1)
+
     for idx_s, (ep, sv_src, ttl_s, let) in enumerate([
         ("ge1", sv_ge1, "Any AKI (≥Stage 1) top-15 |SHAP|", "a"),
         ("ge3", sv_ge3, "Severe AKI (Stage 3/RRT) top-15 |SHAP|", "b"),
@@ -448,106 +474,124 @@ def render_supplementary_suite():
         ax = axs1[idx_s]
         top15 = r04a["shap_top25"][ep][:15][::-1]
         ylabs = [clinical_label(x["feature"]) for x in top15]
-        means = [x["mean_abs_shap"] for x in top15]
         cols = [feature_domain(x["feature"])[1] for x in top15]
         ys = np.arange(len(top15))
-        xmax = max(means) * 1.75
+        p98_max = max(float(np.percentile(np.abs(sv_src[x["feature"]].to_numpy(dtype=float)), 98.5)) for x in top15)
+        xmax = max(p98_max * 1.24, max(x["mean_abs_shap"] for x in top15) * 1.95)
         for yi, x_it, col_i in zip(ys, top15, cols):
-            abs_arr = np.clip(np.abs(sv_src[x_it["feature"]].to_numpy(dtype=float)), 0.0, xmax * 0.80)
-            vp_s = ax.violinplot([abs_arr], positions=[yi], vert=False, widths=0.68, showextrema=False)
-            style_violin(vp_s, col_i, alpha=0.28)
-            ax.scatter([x_it["mean_abs_shap"]], [yi], marker="D", color=col_i, edgecolors=C_INK, lw=0.4, s=22, zorder=4)
-            ax.text(xmax * 0.84, yi, f"{x_it['mean_abs_shap']:.3f}", va="center", ha="left", fontsize=6.4, color=C_INK)
+            raw_abs = np.abs(sv_src[x_it["feature"]].to_numpy(dtype=float))
+            q99 = min(float(np.percentile(raw_abs, 99.0)), xmax * 0.83)
+            kde_sub = raw_abs[raw_abs <= q99]
+            if len(kde_sub) < 10:
+                kde_sub = raw_abs
+            vp_s = ax.violinplot([kde_sub], positions=[yi], vert=False, widths=0.68, showextrema=False)
+            style_violin(vp_s, col_i, alpha=0.30)
+            ax.scatter([x_it["mean_abs_shap"]], [yi], marker="D", color=col_i, edgecolors=C_INK, lw=0.45, s=22, zorder=4)
+            ax.text(xmax * 0.86, yi, f"{x_it['mean_abs_shap']:.3f}", va="center", ha="left", fontsize=6.35, color=C_INK)
         ax.set_yticks(ys)
-        ax.set_yticklabels(ylabs, fontsize=6.6)
+        ax.set_yticklabels(ylabs, fontsize=6.55)
         ax.set_xlim(0, xmax)
         ax.set_xlabel("|SHAP value| distribution & mean (log-odds)")
         ax.set_title(ttl_s)
-        add_panel_label(ax, let, x=-0.52, y=1.07)
+        add_panel_label(ax, let, x=-0.54, y=1.07)
     save_multi(sfig1, "SuppFig1")
 
-    # SuppFig 2: Within-hospital Any-AKI AUROC distribution across US eICU hospitals
-    sfig2, ax_s2 = plt.subplots(1, 1, figsize=(5.9, 5.8))
+    # SuppFig 2: Within-hospital Any-AKI AUROC across 57 US eICU hospitals (bounded lines, scaled markers, clean ticks)
+    sfig2, ax_s2 = plt.subplots(1, 1, figsize=(6.0, 5.85))
     h_sorted = hosp_df.sort_values("auroc", ascending=True).reset_index(drop=True)
-    yh2 = np.arange(1, len(h_sorted) + 1)
+    n_h2 = len(h_sorted)
+    yh2 = np.arange(1, n_h2 + 1)
     h_sum = r04b["eicu_hospital_heterogeneity_and_recal"]
-    ax_s2.fill_betweenx([0, len(h_sorted) + 5], h_sum["auroc_p25"], h_sum["auroc_p75"], color=C_EI, alpha=0.11,
+    ax_s2.fill_betweenx([0.5, n_h2 + 0.6], h_sum["auroc_p25"], h_sum["auroc_p75"], color=C_EI, alpha=0.11,
                         label=f"Hospital IQR {h_sum['auroc_p25']:.3f}–{h_sum['auroc_p75']:.3f} (width {h_sum['auroc_iqr']:.3f})")
-    ax_s2.axvline(h_sum["auroc_median"], color=C_INK, lw=1.1, ls="--", label=f"Hospital median ({h_sum['auroc_median']:.3f})")
-    ax_s2.axvline(r04a["discrimination"]["eICU_ge1"]["auroc"], color=C_EI, lw=1.1, ls=":",
-                  label=f"Pooled eICU-CRD ({r04a['discrimination']['eICU_ge1']['auroc']:.3f})")
-    ax_s2.scatter(h_sorted.auroc, yh2, marker="^", color=C_EI, edgecolors=C_INK, lw=0.4, s=26, zorder=3)
-    vp_h2 = ax_s2.violinplot([h_sorted.auroc.to_numpy()], positions=[len(h_sorted) + 3.2], vert=False, widths=3.4, showextrema=False)
+    ax_s2.plot([h_sum["auroc_median"], h_sum["auroc_median"]], [0.5, n_h2 + 0.6], color=C_INK, lw=1.1, ls="--",
+               label=f"Hospital median ({h_sum['auroc_median']:.3f})")
+    eicu_pool_au = r04a["discrimination"]["eICU_ge1"]["auroc"]
+    ax_s2.plot([eicu_pool_au, eicu_pool_au], [0.5, n_h2 + 0.6], color=C_EI, lw=1.1, ls=":",
+               label=f"Pooled eICU-CRD ({eicu_pool_au:.3f})")
+    sz_h2 = 16.0 + 0.50 * np.clip(h_sorted["event_stays"].to_numpy(dtype=float), 4.0, 48.0)
+    ax_s2.scatter(h_sorted.auroc, yh2, marker="^", color=C_EI, edgecolors=C_INK, lw=0.4, s=sz_h2, zorder=3,
+                  label="Hospital AUROC (size by AKI stays)")
+    vp_h2 = ax_s2.violinplot([h_sorted.auroc.to_numpy()], positions=[n_h2 + 3.8], vert=False, widths=3.4, showextrema=False)
     style_violin(vp_h2, C_EI, alpha=0.30)
-    ax_s2.set_xlim(min(0.42, h_sum["auroc_min"] - 0.03), min(1.0, h_sum["auroc_max"] + 0.04))
-    ax_s2.set_ylim(0, len(h_sorted) + 18)
-    ax_s2.set_yticks([0, 20, 40, 60])
+    ax_s2.set_xlim(min(0.41, h_sum["auroc_min"] - 0.03), 0.89)
+    ax_s2.set_ylim(0, n_h2 + 13.5)
+    ax_s2.set_yticks([1, 15, 30, 45, n_h2])
     ax_s2.set_xlabel("Within-hospital Any-AKI AUROC")
-    ax_s2.set_ylabel(f"eICU-CRD hospitals with ≥20 positive checkpoints (n = {len(h_sorted)})")
+    ax_s2.set_ylabel(f"eICU-CRD hospitals with ≥20 positive checkpoints (n = {n_h2})")
     ax_s2.set_title("Hospital-level discrimination across the United States")
-    ax_s2.legend(loc="upper left", frameon=False, fontsize=6.7)
+    ax_s2.legend(loc="upper left", frameon=False, fontsize=6.45)
     save_multi(sfig2, "SuppFig2")
 
-    # SuppFig 3: Per-checkpoint SHAP beeswarm (top 20) + Creatinine-ratio kinetic dependence curve
+    # SuppFig 3: Top-20 SHAP beeswarm (zero colorbar dot collision + NaN legend) & full-span sub-threshold kinetic curve
     top20_f = [x["feature"] for x in r04a["shap_top25"]["ge1"][:20]]
-    sfig3 = plt.figure(figsize=(8.0, 4.9))
-    gs_s3 = sfig3.add_gridspec(1, 2, width_ratios=[1.32, 1.0], left=0.29, right=0.97, wspace=0.52, top=0.91, bottom=0.14)
+    sfig3 = plt.figure(figsize=(8.15, 5.0))
+    gs_s3 = sfig3.add_gridspec(1, 2, width_ratios=[1.34, 1.0], left=0.29, right=0.97, wspace=0.50, top=0.90, bottom=0.14)
     ax_b1 = sfig3.add_subplot(gs_s3[0, 0])
     rng_j = np.random.default_rng(42)
     sc = None
+    x_disp_lo, x_disp_hi = -1.05, 1.32
     for idx_f, fn in enumerate(top20_f[::-1]):
         sv_v = sv_ge1[fn].to_numpy(dtype=float)
         xv = X_sh[fn].to_numpy(dtype=float)
         jit = rng_j.uniform(-0.24, 0.24, size=len(sv_v))
-        m_ok = np.isfinite(xv)
+        in_rng = (sv_v >= x_disp_lo) & (sv_v <= x_disp_hi)
+        m_ok = np.isfinite(xv) & in_rng
+        m_na = (~np.isfinite(xv)) & in_rng
         if m_ok.any():
             lo_p, hi_p = np.nanpercentile(xv[m_ok], 5), np.nanpercentile(xv[m_ok], 95)
             if hi_p <= lo_p:
                 hi_p = lo_p + 1.0
             c_norm = np.clip((xv[m_ok] - lo_p) / (hi_p - lo_p), 0.0, 1.0)
             sc = ax_b1.scatter(sv_v[m_ok], idx_f + jit[m_ok], c=c_norm, cmap="coolwarm", s=2.2, alpha=0.65, zorder=2)
-        if (~m_ok).any():
-            ax_b1.scatter(sv_v[~m_ok], idx_f + jit[~m_ok], color="#CBD2D9", s=1.8, alpha=0.5, zorder=1)
+        if m_na.any():
+            ax_b1.scatter(sv_v[m_na], idx_f + jit[m_na], color="#9AA5B1", s=1.9, alpha=0.55, zorder=1)
 
     ax_b1.axvline(0.0, color=C_INK, lw=0.8, ls="--")
+    ax_b1.set_xlim(-1.10, 1.38)
+    ax_b1.set_ylim(-1.75, len(top20_f) - 0.35)
     ax_b1.set_yticks(np.arange(len(top20_f)))
-    ax_b1.set_yticklabels([clinical_label(f) for f in top20_f[::-1]], fontsize=6.4)
+    ax_b1.set_yticklabels([clinical_label(f) for f in top20_f[::-1]], fontsize=6.35)
     ax_b1.set_xlabel("SHAP value (log-odds contribution)")
     ax_b1.set_title("Top-20 per-checkpoint SHAP beeswarm")
+    nan_handle = [Line2D([0], [0], marker="o", linestyle="none", markersize=3.8,
+                         markerfacecolor="#9AA5B1", markeredgecolor="none", label="Unmeasured (native NaN)")]
+    ax_b1.legend(handles=nan_handle, loc="lower right", frameon=False, fontsize=5.85, handletextpad=0.2)
     if sc is not None:
-        cbar = sfig3.colorbar(sc, ax=ax_b1, fraction=0.032, pad=0.02)
+        cbar = sfig3.colorbar(sc, ax=ax_b1, fraction=0.032, pad=0.038)
         cbar.set_ticks([0.0, 1.0])
         cbar.set_ticklabels(["Low", "High"])
-        cbar.set_label("Feature percentile", fontsize=6.2)
+        cbar.set_label("Feature percentile", fontsize=6.15)
     add_panel_label(ax_b1, "a", x=-0.52)
 
     ax_b2 = sfig3.add_subplot(gs_s3[0, 1])
     dep_feat = "cr_locf_ratio_base" if "cr_locf_ratio_base" in sv_ge1.columns else top20_f[0]
     xv_d = X_sh[dep_feat].to_numpy(dtype=float)
     yv_d = sv_ge1[dep_feat].to_numpy(dtype=float)
-    m_d = np.isfinite(xv_d) & (xv_d <= 1.55)
-    ax_b2.scatter(xv_d[m_d], yv_d[m_d], color=C_M4, s=4.0, alpha=0.38)
+    m_d = np.isfinite(xv_d) & (xv_d >= 0.35) & (xv_d < 1.50)
+    ax_b2.scatter(xv_d[m_d], yv_d[m_d], color=C_M4, s=4.0, alpha=0.36, label="Holdout checkpoints")
     if m_d.sum() >= 30:
-        q_edges = np.quantile(xv_d[m_d], np.linspace(0.02, 0.98, 13))
+        bin_edges = np.linspace(0.50, 1.48, 13)
         xm_b, ym_b, ylo_b, yhi_b = [], [], [], []
-        for q0, q1 in zip(q_edges[:-1], q_edges[1:]):
-            mb = m_d & (xv_d >= q0) & (xv_d <= q1)
-            if mb.sum() >= 5:
+        for b0, b1 in zip(bin_edges[:-1], bin_edges[1:]):
+            mb = m_d & (xv_d >= b0) & (xv_d < b1)
+            if mb.sum() >= 4:
                 xm_b.append(float(np.median(xv_d[mb])))
                 ym_b.append(float(np.median(yv_d[mb])))
                 ylo_b.append(float(np.percentile(yv_d[mb], 25)))
                 yhi_b.append(float(np.percentile(yv_d[mb], 75)))
         if xm_b:
-            ax_b2.fill_between(xm_b, ylo_b, yhi_b, color=C_JH, alpha=0.18)
-            ax_b2.plot(xm_b, ym_b, color=C_JH, lw=1.4)
+            ax_b2.fill_between(xm_b, ylo_b, yhi_b, color=C_JH, alpha=0.20)
+            ax_b2.plot(xm_b, ym_b, color=C_JH, lw=1.5, label="Median (IQR ribbon)")
     ax_b2.axhline(0.0, color=C_GREY, lw=0.75, ls="--")
     ax_b2.axvline(1.0, color=C_GREY, lw=0.75, ls=":")
-    ax_b2.axvline(1.5, color=C_EI, lw=0.95, ls="--")
+    ax_b2.axvline(1.50, color=C_EI, lw=1.0, ls="--")
     ax_b2.set_xlim(0.32, 1.58)
-    ymax_b2 = ax_b2.get_ylim()[1]
-    ax_b2.annotate("Stage 1 threshold\n(1.5× baseline)", xy=(1.50, ymax_b2 * 0.78), xytext=(0.40, ymax_b2 * 0.85),
-                   ha="left", va="top", fontsize=6.2, color=C_EI,
-                   arrowprops=dict(arrowstyle="->", color=C_EI, lw=0.8))
+    ymin_b2, ymax_b2 = ax_b2.get_ylim()
+    ax_b2.set_ylim(ymin_b2, ymax_b2 + 0.19 * (ymax_b2 - ymin_b2))
+    ax_b2.text(1.46, ax_b2.get_ylim()[1] - 0.03 * (ax_b2.get_ylim()[1] - ymin_b2),
+               "KDIGO Stage 1\n(1.5× baseline)", ha="right", va="top", fontsize=5.95, fontweight="bold", color=C_EI)
+    ax_b2.legend(loc="upper left", frameon=False, fontsize=5.85, handlelength=1.2)
     ax_b2.set_xlabel(clinical_label(dep_feat))
     ax_b2.set_ylabel("SHAP contribution (log-odds)")
     ax_b2.set_title("Sub-threshold kinetic anchoring (<1.5×)")

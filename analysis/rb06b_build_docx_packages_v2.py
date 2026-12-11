@@ -46,11 +46,12 @@ e_ext = json.load(open(OUT / "rb03a_eicu_extract_report.json", encoding="utf-8")
 e_grd = json.load(open(OUT / "rb03b_eicu_grid_report.json", encoding="utf-8"))
 r04a = json.load(open(OUT / "rb04a_dev_transfer_results.json", encoding="utf-8"))
 r04b = json.load(open(OUT / "rb04b_clinical_ablation_results.json", encoding="utf-8"))
+r04c = json.load(open(OUT / "rb04c_jbhi_deconfound_results.json", encoding="utf-8"))
 sel_obj = json.load(open(OUT / "models" / "selected_features_v2.json", encoding="utf-8"))
 f_labels = json.load(open(OUT / "models" / "feature_labels_v2.json", encoding="utf-8"))
 hosp_df = pd.read_csv(OUT / "tables" / "eicu_hospital_heterogeneity_recal.csv")
 
-LOCKED_TITLE = "Transnational validation of rolling acute kidney injury prediction developed in China after brain injury"
+LOCKED_TITLE = "Missingness-Routed Dynamic Kidney Injury Surveillance and Silent-Mode Recalibration Across Transnational Neurocritical Care"
 t1 = r04b["table1"]
 d_sc = r04a["discrimination"]
 ab = r04b["domain_ablation_no_creatinine"]
@@ -300,18 +301,21 @@ def build_supp_tables_dict():
         s2_rows,
     )
 
-    # Table S3: Multi-architecture tournament, No-Cr ablation, kinetic anchoring & >=24h pre-onset forecasting
+    # Table S3: 8-architecture tournament, No-Cr ablation, No-CKD deconfounding & >=24h pre-onset forecasting
     ka = r04b["kinetic_anchoring_and_honest_24h"]
+    nt = r04c["new_tournament_ge1"]
+    ckd_s3 = r04c["severe_aki_ckd_stratified"]
     nsel_k = sel_obj["n_selected"]
     s3_rows = [
-        [f"Rolling LightGBM ({nsel_k} features, native missingness) - Any AKI", f"{d_sc['int_ge1']['auroc']:.3f} ({d_sc['int_ge1']['auroc_ci'][0]:.3f}-{d_sc['int_ge1']['auroc_ci'][1]:.3f})", f"{d_sc['M4_ge1']['auroc']:.3f} ({d_sc['M4_ge1']['auroc_ci'][0]:.3f}-{d_sc['M4_ge1']['auroc_ci'][1]:.3f})", f"{d_sc['eICU_ge1']['auroc']:.3f} ({d_sc['eICU_ge1']['auroc_ci'][0]:.3f}-{d_sc['eICU_ge1']['auroc_ci'][1]:.3f})"],
+        [f"Rolling LightGBM ({nsel_k} features, split-level missingness routing) - Any AKI", f"{d_sc['int_ge1']['auroc']:.3f} ({d_sc['int_ge1']['auroc_ci'][0]:.3f}-{d_sc['int_ge1']['auroc_ci'][1]:.3f})", f"{d_sc['M4_ge1']['auroc']:.3f} ({d_sc['M4_ge1']['auroc_ci'][0]:.3f}-{d_sc['M4_ge1']['auroc_ci'][1]:.3f})", f"{d_sc['eICU_ge1']['auroc']:.3f} ({d_sc['eICU_ge1']['auroc_ci'][0]:.3f}-{d_sc['eICU_ge1']['auroc_ci'][1]:.3f})"],
+        [f"HistGBDT ({nsel_k} features, native missingness routing) - Any AKI"] + [f"{tourn['HistGBDT'][c]['auroc']:.3f} ({tourn['HistGBDT'][c]['auroc_ci'][0]:.3f}-{tourn['HistGBDT'][c]['auroc_ci'][1]:.3f})" for c in ("int", "M4", "eICU")],
+        [f"Causal Mask-GRU sequential neural network ({nsel_k} values + {nsel_k} masks) - Any AKI"] + [f"{nt['Mask_GRU_Sequential'][c]['auroc']:.3f} ({nt['Mask_GRU_Sequential'][c]['auroc_ci'][0]:.3f}-{nt['Mask_GRU_Sequential'][c]['auroc_ci'][1]:.3f})" for c in ("int", "M4", "eICU")],
+        [f"Mask-MLP two-layer neural network ({nsel_k} values + {nsel_k} masks) - Any AKI"] + [f"{nt['Mask_MLP_Neural'][c]['auroc']:.3f} ({nt['Mask_MLP_Neural'][c]['auroc_ci'][0]:.3f}-{nt['Mask_MLP_Neural'][c]['auroc_ci'][1]:.3f})" for c in ("int", "M4", "eICU")],
+        ["10-variable clinical vital-sign logistic regression"] + [f"{tourn['Enriched10_LR'][c]['auroc']:.3f} ({tourn['Enriched10_LR'][c]['auroc_ci'][0]:.3f}-{tourn['Enriched10_LR'][c]['auroc_ci'][1]:.3f})" for c in ("int", "M4", "eICU")],
+        ["4-variable static baseline logistic regression"] + [f"{tourn['Static4_LR'][c]['auroc']:.3f} ({tourn['Static4_LR'][c]['auroc_ci'][0]:.3f}-{tourn['Static4_LR'][c]['auroc_ci'][1]:.3f})" for c in ("int", "M4", "eICU")],
+        [f"Missingness-indicator L2-penalized logistic regression ({nsel_k} values + {nsel_k} masks)"] + [f"{nt['Missingness_Indicator_LR'][c]['auroc']:.3f} ({nt['Missingness_Indicator_LR'][c]['auroc_ci'][0]:.3f}-{nt['Missingness_Indicator_LR'][c]['auroc_ci'][1]:.3f})" for c in ("int", "M4", "eICU")],
+        [f"Full L2-penalized logistic regression ({nsel_k} features, median-imputed)"] + [f"{tourn['Full_Penalized_LR'][c]['auroc']:.3f} ({tourn['Full_Penalized_LR'][c]['auroc_ci'][0]:.3f}-{tourn['Full_Penalized_LR'][c]['auroc_ci'][1]:.3f})" for c in ("int", "M4", "eICU")],
     ]
-    for m_k, m_lbl in [("HistGBDT", f"HistGBDT ({nsel_k} features, native missingness) - Any AKI"),
-                       ("Full_Penalized_LR", f"Full L2-penalized logistic regression ({nsel_k} features, median-imputed)"),
-                       ("Enriched10_LR", "10-variable clinical vital-sign logistic regression"),
-                       ("Static4_LR", "4-variable static baseline logistic regression")]:
-        tm_d = tourn[m_k]
-        s3_rows.append([m_lbl] + [f"{tm_d[c]['auroc']:.3f} ({tm_d[c]['auroc_ci'][0]:.3f}-{tm_d[c]['auroc_ci'][1]:.3f})" for c in ("int", "M4", "eICU")])
     for ep_k, ep_nm in [("ge1", "Any AKI"), ("ge3", "Severe AKI (Stage 3/RRT)")]:
         ab_e = ab["endpoints"][ep_k]
         s3_rows.append([f"{ep_nm} - Creatinine-free domain ablation (0 Cr, {ab['n_non_creatinine_retained']} non-Cr features)"] +
@@ -320,8 +324,14 @@ def build_supp_tables_dict():
                        [f"{ka[c][ep_k]['honest_ge24h_pre_onset']['full_model_auroc']:.3f} [pos={ka[c][ep_k]['honest_ge24h_pre_onset']['n_pos']}]" for c in ("int", "M4", "eICU")])
         s3_rows.append([f"{ep_nm} - Strictly >=24 h pre-onset checkpoints: Creatinine-free AUROC"] +
                        [f"{ka[c][ep_k]['honest_ge24h_pre_onset']['no_cr_domain_auroc']:.3f}" for c in ("int", "M4", "eICU")])
+    s3_rows.append([
+        "Severe AKI (Stage 3/RRT) - Restricted strictly to No-Baseline-CKD admissions (renal_disease = 0)",
+        f"{ckd_s3['int']['No_CKD']['auroc']:.3f} ({ckd_s3['int']['No_CKD']['auprc_fold_over_prev']:.1f}x AUPRC lift; n={ckd_s3['int']['No_CKD']['event_stays']})",
+        f"{ckd_s3['M4']['No_CKD']['auroc']:.3f} ({ckd_s3['M4']['No_CKD']['auprc_fold_over_prev']:.1f}x AUPRC lift; n={ckd_s3['M4']['No_CKD']['event_stays']})",
+        f"{ckd_s3['eICU']['No_CKD']['auroc']:.3f} ({ckd_s3['eICU']['No_CKD']['auprc_fold_over_prev']:.1f}x AUPRC lift; n={ckd_s3['eICU']['No_CKD']['event_stays']})",
+    ])
     st["Table_S3_Tournament_Ablation"] = (
-        "Supplementary Table S3. Multi-architecture comparator tournament, complete creatinine-free domain ablation, and >=24-h pre-onset forecasting",
+        "Supplementary Table S3. Eight-architecture comparator tournament, creatinine-free domain ablation, non-CKD severe-AKI stratification, and >=24-h pre-onset forecasting",
         ["Model / Mechanistic Specification", "JinhuaNSICU Test", "MIMIC-IV External", "eICU-CRD External"],
         s3_rows,
     )
@@ -566,6 +576,8 @@ def build_main_manuscript_docx(md_path, out_path, blinded=False, is_ieee=False):
 
         if s.startswith("## "):
             sec_title = s[3:].strip()
+            if sec_title.lower().startswith("supplementary figure"):
+                break
             in_declarations = sec_title.lower() == "declarations"
             add_rich_para(doc, sec_title, style="Heading 2", space_before=10, space_after=6)
             continue
@@ -680,10 +692,12 @@ def build_ancillary_files(pkg_dir, journal_key, md_text):
         )
     else:
         j_full = "IEEE Journal of Biomedical and Health Informatics"
+        nt_cl = r04c["new_tournament_ge1"]
+        h_cap_cl = r04c["hospital_capacity_strata"]
         fit_para = (
             "Our study directly extends recent advances in IEEE Journal of Biomedical and Health Informatics on continuous acute kidney injury forecasting "
             "(Kim et al., IEEE J Biomed Health Inform 2025; Xu et al., IEEE J Biomed Health Inform 2026) and multi-model intensive care drift analysis "
-            f"(Zafar and Wu, IEEE J Biomed Health Inform 2026). From a biomedical informatics perspective, we isolate two algorithmic principles governing cross-national EHR transportability: (1) split-level native missingness routing prevents the cross-national AUROC collapse suffered by median-imputed linear models across divergent test-ordering cadences, and (2) domestic US inter-hospital discrimination heterogeneity (IQR {h_sum['auroc_iqr']:.3f} across {h_sum['evaluable_hospitals_ge20_pos']} centers) exceeds cross-national attenuation and responds to multiplicity-scaled Chinese-prior-anchored local silent-mode updating (untouched holdout median hospital |calibration-in-the-large| reduced from {h_sum['transported_abs_citl_median']:.3f} to {h_sum['local_silent_ridge2p_abs_citl_median']:.3f} across all {h_sum['evaluable_hospitals_ge20_pos']} centers and from {h_sum['high_capacity_transported_abs_citl_median']:.3f} to {h_sum['high_capacity_ridge2p_abs_citl_median']:.3f} across {h_sum['high_capacity_ge20_event_stays_n']} centers with >=20 event stays) without tree refitting or external data sharing."
+            f"(Zafar and Wu, IEEE J Biomed Health Inform 2026). From a biomedical informatics perspective, we establish two generalizable principles governing cross-national EHR transportability: (1) an eight-architecture orthogonal benchmark proves that appending explicit binary missingness masks to linear regression fails to prevent cross-national collapse ({nt_cl['Missingness_Indicator_LR']['M4']['auroc']:.3f} and {nt_cl['Missingness_Indicator_LR']['eICU']['auroc']:.3f} vs {tourn['Full_Penalized_LR']['M4']['auroc']:.3f} and {tourn['Full_Penalized_LR']['eICU']['auroc']:.3f}), whereas non-linear mask gating recovers neural transport (Causal Mask-GRU {nt_cl['Mask_GRU_Sequential']['M4']['auroc']:.3f} and {nt_cl['Mask_GRU_Sequential']['eICU']['auroc']:.3f}) and split-level missingness routing in frozen LightGBM leads across {e_grd['grid_hospitals']} US hospitals ({d_sc['eICU_ge1']['auroc']:.3f}); and (2) domestic US inter-hospital discrimination variability (IQR {h_sum['auroc_iqr']:.3f} across {h_sum['evaluable_hospitals_ge20_pos']} centers) exceeds the China-to-US gap and responds to capacity-gated Chinese-prior-anchored local silent-mode updating, cutting untouched holdout hospital |calibration-in-the-large| by {h_sum['high_capacity_rel_reduction_pct']:.1f}% ({h_sum['high_capacity_transported_abs_citl_median']:.3f} to {h_sum['high_capacity_ridge2p_abs_citl_median']:.3f}) in centers with >=20 event stays and preventing low-volume drift across {h_cap_cl['capacity_gated_policy_all57']['pct_non_degraded_or_improved_citl']:.1f}% of centers without tree refitting or external data sharing."
         )
 
     tot_s = t1["Jinhua_pooled"]["stays"] + t1["MIMIC_IV_external"]["stays"] + t1["eICU_CRD_external"]["stays"]

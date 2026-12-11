@@ -5,7 +5,7 @@
 
 Open-source extraction, feature engineering, frozen LightGBM ensemble weights (`236` routine EHR features), multiplicity-scaled prior-anchored local silent-mode hospital recalibration scripts, and bilingual interactive risk calculator (`calculator_p2/`) accompanying:
 
-> **Transnational validation of rolling acute kidney injury prediction developed in China after brain injury**  
+> **Missingness-Routed Dynamic Kidney Injury Surveillance and Silent-Mode Recalibration Across Transnational Neurocritical Care**  
 > **Authors:** Jiangtao Sheng¹*, Xueer Liu¹, Runmin Lin¹, Qiaochu Sun¹, Xiaoxuan Chen¹, Kangsheng Li¹, Weiqiang Chen²*  
 > **Affiliations:**  
 > ¹ Department of Microbiology and Immunology, Shantou University Medical College, Shantou, Guangdong, China  
